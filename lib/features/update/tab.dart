@@ -24,9 +24,8 @@
 /// Authors: Kevin Wang, Ashley Tang
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/survey.dart';
 import 'package:healthpod/features/diary/survey.dart';

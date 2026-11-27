@@ -23,7 +23,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small pill-shaped badge showing how many records a tab holds, such as
 /// "1 observation" or "5 observations".

@@ -8,9 +8,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact bar with month and year dropdowns plus a Today button. Reports
 /// changes via callbacks so the parent owns the focused-day state.

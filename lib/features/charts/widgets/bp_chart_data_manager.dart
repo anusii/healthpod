@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:fl_chart/fl_chart.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/features/visualise/stat_item.dart';

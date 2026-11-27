@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/features/table/bp_editor/controllers.dart';

@@ -23,10 +23,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Global flag to track if transport audio is currently playing.
 

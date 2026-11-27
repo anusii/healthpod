@@ -24,10 +24,9 @@
 /// Authors: Kevin Wang
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/dialogs/confirm_delete.dart';
 import 'package:healthpod/features/diary/models/appointment.dart';

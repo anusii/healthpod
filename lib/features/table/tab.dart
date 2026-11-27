@@ -24,9 +24,8 @@
 /// Authors: Kevin Wang
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/diary/editor_page.dart';
 import 'package:healthpod/features/health_profile/history_page.dart';

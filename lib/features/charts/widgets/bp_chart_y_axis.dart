@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:fl_chart/fl_chart.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Y axis labels for the blood pressure chart, drawn outside the scroll view.
 ///

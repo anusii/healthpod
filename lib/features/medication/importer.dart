@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/medication_csv_fields.dart';
 import 'package:healthpod/constants/medication_survey.dart';

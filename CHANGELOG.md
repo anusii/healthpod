@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 1.1
 
++ Migrate to material_ui with solidui 2 and solidpod 2 [1.1.12 20261128 gjw]
 + Fix blank blood pressure saves from Add [1.1.11 20261128 gjw]
 + Snap update for gstreamer [1.1.10 20261113 gjw]
 + Fix individual key issue [1.1.9 20261016 tony]

@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/health_profile.dart';
 import 'package:healthpod/utils/url_launcher_util.dart';

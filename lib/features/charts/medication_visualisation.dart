@@ -25,9 +25,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 import 'package:healthpod/constants/medication_survey.dart';

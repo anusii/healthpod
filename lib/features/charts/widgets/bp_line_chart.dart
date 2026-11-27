@@ -25,11 +25,10 @@ library;
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/features/charts/widgets/bp_chart_data_manager.dart';

@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/charts/widgets/bp_analyse_button.dart';
 import 'package:healthpod/utils/url_launcher_util.dart';

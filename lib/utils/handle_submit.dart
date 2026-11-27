@@ -24,7 +24,7 @@
 /// Authors: Ashley Tang
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/utils/fetch_key_saved_status.dart';
 

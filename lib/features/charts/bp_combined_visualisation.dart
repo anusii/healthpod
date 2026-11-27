@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/charts/widgets/bp_chart_app_bar.dart';
 import 'package:healthpod/features/charts/widgets/bp_legend_stats.dart';
