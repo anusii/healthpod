@@ -25,6 +25,7 @@
 
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,7 @@ import 'package:solidpod/solidpod.dart';
 
 import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/constants/paths.dart';
+import 'package:healthpod/features/bp/bad_readings.dart';
 
 /// Survey data widget.
 ///
@@ -53,18 +55,23 @@ class SurveyData {
     BuildContext context,
   ) async {
     List<Map<String, dynamic>> allData = [];
+    final unreadable = <String>[];
 
     // Fetch POD data.
 
     if (context.mounted) {
-      final podData = await fetchPodSurveyData();
+      final podData = await fetchPodSurveyData(unreadable);
       allData.addAll(podData);
     }
 
-    // 20261128 gjw Leave out a record without a reading. It used to be
-    // plotted as 0/0, dragging the chart and the minimum down to zero.
+    // 20261128 gjw Offer to delete files without a reading. Not awaited, so
+    // the chart shows behind the dialog rather than waiting on the answer.
 
-    return sortAndDeduplicate(allData.where(hasReading).toList());
+    if (unreadable.isNotEmpty && context.mounted) {
+      unawaited(offerToRemoveBadReadings(context, unreadable));
+    }
+
+    return sortAndDeduplicate(allData);
   }
 
   /// Whether [entry] holds a positive systolic and diastolic reading, as a
@@ -105,8 +112,13 @@ class SurveyData {
   }
 
   /// Fetches survey data from POD storage.
+  ///
+  /// A file that is not JSON holding a reading is left out and its name added
+  /// to [unreadable].
 
-  static Future<List<Map<String, dynamic>>> fetchPodSurveyData() async {
+  static Future<List<Map<String, dynamic>>> fetchPodSurveyData(
+    List<String> unreadable,
+  ) async {
     List<Map<String, dynamic>> podData = [];
     try {
       // Get the directory URL for the bp folder.
@@ -155,8 +167,17 @@ class SurveyData {
 
             // The result is the JSON string directly.
             final data = json.decode(result.toString());
-            podData.add(data);
+
+            // 20261128 gjw Leave out a record without a reading. It used to
+            // be plotted as 0/0, dragging the chart and the minimum to zero.
+
+            if (data is Map<String, dynamic> && hasReading(data)) {
+              podData.add(data);
+            } else {
+              unreadable.add(fileName);
+            }
           } catch (e) {
+            unreadable.add(fileName);
             debugPrint('Error parsing file $fileName: $e');
             debugPrint('Content: $result');
           }

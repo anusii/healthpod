@@ -122,7 +122,7 @@ Future<bool> deletePodFileWithFallback({
   }
 
   for (final candidate in candidates) {
-    if (await _deletePodFile(dataType, candidate)) {
+    if (await deletePodFile(dataType, candidate)) {
       return true;
     }
   }
@@ -136,11 +136,14 @@ Future<bool> deletePodFileWithFallback({
 
 /// Deletes a single file from the [dataType] container.
 ///
+/// Use this rather than [deletePodFileWithFallback] when the exact [filename]
+/// is known: the fallback goes on to delete another file of the same date.
+///
 /// Returns true when the file is gone from the Pod, which includes the case of
 /// the server reporting it as missing: on the web a delete can succeed and
 /// still raise a not-found error.
 
-Future<bool> _deletePodFile(String dataType, String filename) async {
+Future<bool> deletePodFile(String dataType, String filename) async {
   // deleteFile parses its argument as a URI, so the relative Pod path has to
   // be resolved to a full URL first.
 

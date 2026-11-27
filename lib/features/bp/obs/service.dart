@@ -25,6 +25,7 @@
 
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +33,9 @@ import 'package:solidpod/solidpod.dart'
     show SolidFunctionCallStatus, getResourcesInContainer, getDirUrl, readPod;
 import 'package:solidui/solidui.dart' show getKeyFromUserIfRequired;
 
+import 'package:healthpod/features/bp/bad_readings.dart';
 import 'package:healthpod/features/bp/obs/model.dart';
+import 'package:healthpod/features/survey/data.dart';
 import 'package:healthpod/utils/delete_pod_file_with_fallback.dart';
 import 'package:healthpod/utils/format_timestamp_for_filename.dart';
 import 'package:healthpod/utils/get_feature_path.dart';
@@ -92,6 +95,7 @@ class BPEditorService {
     );
 
     final List<BPObservation> loadedObservations = [];
+    final unreadable = <String>[];
 
     for (var i = 0; i < files.length; i++) {
       final content = contents[i];
@@ -110,10 +114,28 @@ class BPEditorService {
         }
 
         final data = json.decode(content);
+
+        // 20261128 gjw A file without a reading is offered for deletion below
+        // rather than only logged, which left it on the Pod unnoticed.
+
+        if (data is! Map<String, dynamic> || !SurveyData.hasReading(data)) {
+          unreadable.add(files[i]);
+          continue;
+        }
+
         loadedObservations.add(BPObservation.fromJson(data));
+      } on FormatException catch (e) {
+        unreadable.add(files[i]);
+        debugPrint('Error parsing file ${files[i]}: $e');
       } catch (e) {
         debugPrint('Error parsing file ${files[i]}: $e');
       }
+    }
+
+    // Not awaited, so the table shows behind the dialog.
+
+    if (unreadable.isNotEmpty && context.mounted) {
+      unawaited(offerToRemoveBadReadings(context, unreadable));
     }
 
     return loadedObservations;
