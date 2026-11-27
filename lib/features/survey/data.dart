@@ -31,6 +31,7 @@ import 'package:flutter/material.dart';
 
 import 'package:solidpod/solidpod.dart';
 
+import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/constants/paths.dart';
 
 /// Survey data widget.
@@ -61,7 +62,22 @@ class SurveyData {
       allData.addAll(podData);
     }
 
-    return sortAndDeduplicate(allData);
+    // 20261128 gjw Leave out a record without a reading. It used to be
+    // plotted as 0/0, dragging the chart and the minimum down to zero.
+
+    return sortAndDeduplicate(allData.where(hasReading).toList());
+  }
+
+  /// Whether [entry] holds a positive systolic and diastolic reading, as a
+  /// number or a numeric string.
+
+  static bool hasReading(Map<String, dynamic> entry) {
+    final responses = entry['responses'];
+    if (responses is! Map) return false;
+    return [
+      HealthSurveyConstants.fieldSystolic,
+      HealthSurveyConstants.fieldDiastolic,
+    ].every((field) => (num.tryParse('${responses[field]}'.trim()) ?? 0) > 0);
   }
 
   /// Sorts entries by timestamp and drops entries sharing a timestamp.

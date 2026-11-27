@@ -142,6 +142,15 @@ MyApplication* my_application_new() {
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
 
+  // 20261128 gjw Prefer XWayland. Under Flutter 3.50 the Wayland embedder
+  // keeps a stale buffer scale when the window is resized or decorated after
+  // the engine starts, so on a scaled display the frame is drawn at half size
+  // in the top-left corner with the rest black (flutter/flutter#196476).
+  // Remove once that is fixed upstream. Wayland stays as the fallback where no
+  // X server is available.
+
+  gdk_set_allowed_backends("x11,wayland");
+
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
                                      G_APPLICATION_NON_UNIQUE, nullptr));

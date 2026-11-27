@@ -231,7 +231,11 @@ class _HealthSurveyFormState extends State<HealthSurveyForm> {
         width: 200,
         child: ElevatedButton.icon(
           onPressed: () async {
-            _formController.submitForm();
+            // 20261128 gjw Only a submitted form is reset. Resetting an
+            // invalid one wiped the values the user was still correcting.
+
+            if (!_formController.submitForm()) return;
+
             // Wait for 5 seconds before resetting the form.
 
             await Future.delayed(const Duration(seconds: 5));
