@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 1.1
 
++ Open the Linux window at its saved size [1.1.14 20261128 gjw]
 + Offer to delete unreadable blood pressure files [1.1.13 20261128 gjw]
 + Migrate to material_ui with solidui 2 and solidpod 2 [1.1.12 20261128 gjw]
 + Fix blank blood pressure saves from Add [1.1.11 20261128 gjw]
