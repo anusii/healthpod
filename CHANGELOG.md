@@ -31,7 +31,7 @@ then please show some ❤️ and tap on the star at
 ## 1.2 Use without logging in, syncing to the Pod later
 
 + Heart rate chart with advisory ranges, shaded BP chart [1.2.5 20261130 gjw]
-+ Icon-only upload buttons, consistent tooltips, Heart and Profile tabs [1.2.4 20261130 gjw]
++ Icon-only buttons, consistent tooltips [1.2.4 20261130 gjw]
 + Set the Android signing secrets from key.properties [1.2.3 20261130 gjw]
 + Add the square icon the Linux installers need [1.2.2 20261130 gjw]
 + Build installers from the fluttertmpl template [1.2.1 20261130 gjw]
