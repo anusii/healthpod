@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 1.2 Use without logging in, syncing to the Pod later
 
++ Add the square icon the Linux installers need [1.2.2 20261130 gjw]
 + Build installers from the fluttertmpl template [1.2.1 20261130 gjw]
 + Support no login, blood pressure on device until synced [1.2.0 20261129 gjw]
 

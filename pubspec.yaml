@@ -1,7 +1,7 @@
 name: healthpod
 description: "Private and Secure Storage of Health data in your Solid Pod."
 publish_to: "none"
-version: 1.2.1+24
+version: 1.2.2+25
 
 environment:
   sdk: ">=3.2.3 <4.0.0"
@@ -59,7 +59,6 @@ dev_dependencies:
       url: https://github.com/anusii/solid_test
       ref: main
   test: ^1.25.15
-  webdriver: ^3.2.0
 
 flutter:
   assets:

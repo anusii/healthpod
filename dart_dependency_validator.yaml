@@ -36,3 +36,8 @@ ignore:
 exclude:
   - "ignore/**"
   - "example/**"
+
+  # 20261130 gjw healthpod's archived integration tests, not run, still
+  # import flutter_inappwebview, dropped as it no longer builds under AGP 9.
+
+  - "integration_test_archive/**"
