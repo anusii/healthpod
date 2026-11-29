@@ -24,6 +24,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/theme/app_colors.dart';
@@ -111,10 +112,11 @@ void main() {
         DeleteButton(record: 'reading', onPressed: () {}),
       );
 
-      expect(
-        tester.widget<IconButton>(find.byType(IconButton)).tooltip,
-        'Delete this reading from your pod',
-      );
+      final message =
+          tester.widget<MarkdownTooltip>(find.byType(MarkdownTooltip)).message;
+
+      expect(message, contains('**Delete**'));
+      expect(message, contains('Remove this reading from your pod.'));
     });
 
     testWidgets('give way to a tooltip the caller provides', (tester) async {
@@ -123,10 +125,7 @@ void main() {
         DeleteButton(showTooltip: false, onPressed: () {}),
       );
 
-      expect(
-        tester.widget<IconButton>(find.byType(IconButton)).tooltip,
-        isNull,
-      );
+      expect(find.byType(MarkdownTooltip), findsNothing);
     });
   });
 }

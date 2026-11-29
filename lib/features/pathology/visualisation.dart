@@ -453,7 +453,9 @@ class _PathologyVisualisationState
                     icon: const MarkdownTooltip(
                       message: '''
                       
-                      **Refresh:** Tap here to reload your pathology reports.
+                      **Refresh**
+
+                      Tap here to reload your pathology reports.
                       
                       ''',
                       child: Icon(Icons.refresh),

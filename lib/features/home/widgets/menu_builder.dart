@@ -46,7 +46,9 @@ class HealthPodMenuBuilder {
           icon: Icons.home,
           tooltip: '''
 
-    **Home:** Tap here to view your HealthPod overview and dashboard.
+    **Home**
+
+    Tap here to view your HealthPod overview and dashboard.
 
     ''',
           child: HomePage(onNavigateToProfile: () {}),
@@ -56,7 +58,9 @@ class HealthPodMenuBuilder {
           icon: Icons.show_chart,
           tooltip: '''
 
-    **View:** Tap here to visualise your health data that is stored in your
+    **View**
+
+    Tap here to visualise your health data that is stored in your
       pod. Your **blood pressure** observations will show trends over time and
       other health metrics. Your **vaccinations** will be shown as a timeline.
 
@@ -68,7 +72,9 @@ class HealthPodMenuBuilder {
           icon: Icons.assignment,
           tooltip: '''
 
-    **Add:** Tap here to directly enter new data. This could be new observations
+    **Add**
+
+    Tap here to directly enter new data. This could be new observations
     of your **Blood Pressure** (systolic, diastolic, heart rate) or a new
     **Vaccination**. To upload new data from a *CSV* file vist the **Files**
     tab.
@@ -81,7 +87,9 @@ class HealthPodMenuBuilder {
           icon: Icons.table_chart,
           tooltip: '''
 
-    **Data:** Tap here to view, modify, add, or remove your saved health data
+    **Data**
+
+    Tap here to view, modify, add, or remove your saved health data
       through a tabular form. All of your health data from your pod is
       accessible here.
 
@@ -93,7 +101,9 @@ class HealthPodMenuBuilder {
           icon: Icons.folder,
           tooltip: '''
 
-    **Files:** Tap here to access file management features.  Here you can load
+    **Files**
+
+    Tap here to access file management features.  Here you can load
     your health data from any local *CSV* files you may have created into your
     Health Pod.
 
@@ -109,7 +119,9 @@ class HealthPodMenuBuilder {
           icon: Icons.library_books,
           tooltip: '''
 
-    **Support:** Tap here to access a comprehensive collection of health
+    **Support**
+
+    Tap here to access a comprehensive collection of health
     resources including:
 
     - Health information and guides

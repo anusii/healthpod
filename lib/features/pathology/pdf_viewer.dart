@@ -26,11 +26,32 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:solidpod/solidpod.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 /// Widget for viewing PDF pathology reports.
+
+/// The tooltip of the zoom in button.
+
+const String _zoomInTooltip = '''
+
+**Zoom In**
+
+Enlarge the report a step, to read its detail.
+
+''';
+
+/// The tooltip of the zoom out button.
+
+const String _zoomOutTooltip = '''
+
+**Zoom Out**
+
+Shrink the report a step, to see more of the page at once.
+
+''';
 
 class PathologyPdfViewer extends StatefulWidget {
   final String fileName;
@@ -149,21 +170,25 @@ class _PathologyPdfViewerState extends State<PathologyPdfViewer> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                IconButton(
-                  icon: const Icon(Icons.zoom_out),
-                  tooltip: 'Zoom Out',
-                  onPressed: () {
-                    _pdfViewerController.zoomLevel =
-                        _pdfViewerController.zoomLevel - 0.25;
-                  },
+                MarkdownTooltip(
+                  message: _zoomOutTooltip,
+                  child: IconButton(
+                    icon: const Icon(Icons.zoom_out),
+                    onPressed: () {
+                      _pdfViewerController.zoomLevel =
+                          _pdfViewerController.zoomLevel - 0.25;
+                    },
+                  ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.zoom_in),
-                  tooltip: 'Zoom In',
-                  onPressed: () {
-                    _pdfViewerController.zoomLevel =
-                        _pdfViewerController.zoomLevel + 0.25;
-                  },
+                MarkdownTooltip(
+                  message: _zoomInTooltip,
+                  child: IconButton(
+                    icon: const Icon(Icons.zoom_in),
+                    onPressed: () {
+                      _pdfViewerController.zoomLevel =
+                          _pdfViewerController.zoomLevel + 0.25;
+                    },
+                  ),
                 ),
               ],
             ),
@@ -182,21 +207,25 @@ class _PathologyPdfViewerState extends State<PathologyPdfViewer> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.zoom_in),
-            tooltip: 'Zoom In',
-            onPressed: () {
-              _pdfViewerController.zoomLevel =
-                  _pdfViewerController.zoomLevel + 0.25;
-            },
+          MarkdownTooltip(
+            message: _zoomInTooltip,
+            child: IconButton(
+              icon: const Icon(Icons.zoom_in),
+              onPressed: () {
+                _pdfViewerController.zoomLevel =
+                    _pdfViewerController.zoomLevel + 0.25;
+              },
+            ),
           ),
-          IconButton(
-            icon: const Icon(Icons.zoom_out),
-            tooltip: 'Zoom Out',
-            onPressed: () {
-              _pdfViewerController.zoomLevel =
-                  _pdfViewerController.zoomLevel - 0.25;
-            },
+          MarkdownTooltip(
+            message: _zoomOutTooltip,
+            child: IconButton(
+              icon: const Icon(Icons.zoom_out),
+              onPressed: () {
+                _pdfViewerController.zoomLevel =
+                    _pdfViewerController.zoomLevel - 0.25;
+              },
+            ),
           ),
         ],
       ),

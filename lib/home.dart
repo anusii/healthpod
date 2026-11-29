@@ -245,9 +245,12 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
           changelogUrl:
               'https://github.com/anusii/healthpod/blob/dev/CHANGELOG.md',
           tooltip: '''
-Version information for HealthPod
 
-Tap to view the complete changelog on GitHub with release notes, bug fixes, and new features.
+**Version**
+
+Tap to view the complete changelog on GitHub with release notes, bug
+fixes, and new features.
+
 ''',
         ),
         actions: [],
@@ -260,7 +263,9 @@ Tap to view the complete changelog on GitHub with release notes, bug fixes, and 
                 _webId!,
                 tooltip: '''
 
-**WebID:** This is your complete WebID including both server and username
+**WebID**
+
+This is your complete WebID including both server and username
 where your health data is stored securely.
 
 Tap to visit your server in the browser.
@@ -314,9 +319,12 @@ Tap to visit your server in the browser.
               'https://github.com/anusii/healthpod/blob/dev/CHANGELOG.md',
           showDate: true,
           tooltip: '''
-Version information for HealthPod
 
-Tap to view the complete changelog on GitHub with release notes, bug fixes, and new features.
+**Version**
+
+Tap to view the complete changelog on GitHub with release notes, bug
+fixes, and new features.
+
 ''',
         ),
       ),

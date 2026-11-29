@@ -23,6 +23,7 @@
 
 library;
 
+import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/theme/app_colors.dart';
@@ -44,7 +45,8 @@ class ActionButton extends StatelessWidget {
 
   final IconData icon;
 
-  /// What the button does, said in full for the tooltip.
+  /// What the button does, as a Markdown tooltip: a bold heading on a line
+  /// of its own, then a sentence or two.
   ///
   /// Null where the button already sits inside a tooltip of its own.
 
@@ -68,10 +70,9 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton.filled(
+    final button = IconButton.filled(
       icon: Icon(icon),
       onPressed: onPressed,
-      tooltip: tooltip,
       iconSize: 20,
       style: IconButton.styleFrom(
         backgroundColor: colour,
@@ -86,6 +87,14 @@ class ActionButton extends StatelessWidget {
         padding: const EdgeInsets.all(8),
       ),
     );
+
+    // 20261130 gjw A MarkdownTooltip, as across the app, which also shows on
+    // a disabled button.
+
+    final message = tooltip;
+    if (message == null) return button;
+
+    return MarkdownTooltip(message: message, child: button);
   }
 }
 
@@ -114,7 +123,15 @@ class EditButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionButton(
       icon: Icons.edit,
-      tooltip: showTooltip ? 'Edit this $record' : null,
+      tooltip: showTooltip
+          ? '''
+
+**Edit**
+
+Change the details of this $record.
+
+'''
+          : null,
       colour: Theme.of(context).colorScheme.primary,
       onPressed: onPressed,
     );
@@ -146,7 +163,16 @@ class DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionButton(
       icon: Icons.delete,
-      tooltip: showTooltip ? 'Delete this $record from your pod' : null,
+      tooltip: showTooltip
+          ? '''
+
+**Delete**
+
+Remove this $record from your pod. You are asked to confirm first, as it
+cannot be recovered.
+
+'''
+          : null,
       colour: Theme.of(context).colorScheme.error,
       onPressed: onPressed,
     );
@@ -166,7 +192,13 @@ class SaveButton extends StatelessWidget {
 
     return ActionButton(
       icon: Icons.save,
-      tooltip: 'Save these changes to your pod',
+      tooltip: '''
+
+**Save**
+
+Keep the changes you have made, saving them to your pod.
+
+''',
       colour: isDark ? AppColors.successDark : AppColors.success,
       onPressed: onPressed,
     );
@@ -186,7 +218,13 @@ class CancelButton extends StatelessWidget {
 
     return ActionButton(
       icon: Icons.close,
-      tooltip: 'Discard these changes',
+      tooltip: '''
+
+**Cancel**
+
+Discard the changes you have made, leaving the record as it was.
+
+''',
       colour: isDark ? AppColors.navUnselectedDark : AppColors.navUnselected,
       onPressed: onPressed,
     );

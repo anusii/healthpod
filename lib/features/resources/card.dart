@@ -74,6 +74,7 @@ class ResourceCard extends StatelessWidget {
 
     return MarkdownTooltip(
       message: '''
+
       **$title**
       
       $description

@@ -48,7 +48,9 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
           MarkdownTooltip(
             message: '''
 
-              **Blood Pressure:** A vital measurement of cardiovascular health.
+              **Blood Pressure**
+
+              A vital measurement of cardiovascular health.
               It shows how strongly your blood pushes against artery walls.
 
               Blood pressure is measured in millimeters of mercury (mmHg) and recorded as two numbers: systolic/diastolic.
@@ -123,11 +125,9 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               * Consult your doctor for personalised advice.
 
-              * Healthy lifestyle helps maintain normal blood pressure:
-                  - Regular exercise
-                  - Balanced diet
-                  - Stress management
-                  - Limited sodium & alcohol
+              * A healthy lifestyle helps maintain normal blood pressure:
+                regular exercise, a balanced diet, managing stress, and
+                limiting sodium and alcohol.
 
             ''',
             child: Icon(

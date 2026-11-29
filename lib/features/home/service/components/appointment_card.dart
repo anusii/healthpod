@@ -163,7 +163,13 @@ class _AppointmentCardState extends State<AppointmentCard> {
                 ),
               ),
               MarkdownTooltip(
-                message: '**Manage** your appointments',
+                message: '''
+
+**Manage Appointments**
+
+Add, change or remove your appointments.
+
+''',
                 child: IconButton(
                   icon: const Icon(Icons.edit),
                   onPressed: _manageAppointments,

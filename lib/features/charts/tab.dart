@@ -37,8 +37,8 @@ import 'package:healthpod/providers/tab_state.dart';
 
 final List<Map<String, dynamic>> chartPanels = [
   {'title': 'Appointments', 'widget': const DiaryTab()},
-  {'title': 'Health Profile', 'widget': const HealthProfileSummary()},
-  {'title': 'Blood Pressure', 'widget': const BPCombinedVisualisation()},
+  {'title': 'Profile', 'widget': const HealthProfileSummary()},
+  {'title': 'Heart', 'widget': const BPCombinedVisualisation()},
   {'title': 'Medications', 'widget': const MedicationVisualisation()},
   {'title': 'Vaccinations', 'widget': const VaccinationVisualisation()},
   {'title': 'Pathology', 'widget': const PathologyVisualisation()},

@@ -98,7 +98,9 @@ class HealthProfileHistoryTable extends StatelessWidget {
           MarkdownTooltip(
             message: '''
 
-              **Delete:** Remove this record from your pod.
+              **Delete**
+
+              Remove this record from your pod.
 
               Use this for an entry made in error. The other entries, and the
               measurements they hold, are left as they are.

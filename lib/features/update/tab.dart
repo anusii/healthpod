@@ -37,8 +37,8 @@ import 'package:healthpod/providers/tab_state.dart';
 
 final List<Map<String, dynamic>> surveyPanels = [
   {'title': 'Appointments', 'widget': AppointmentSurvey()},
-  {'title': 'Health Profile', 'widget': HealthProfileSurvey()},
-  {'title': 'Blood Pressure', 'widget': BPSurvey()},
+  {'title': 'Profile', 'widget': HealthProfileSurvey()},
+  {'title': 'Heart', 'widget': BPSurvey()},
   {'title': 'Medications', 'widget': MedicationSurvey()},
   {'title': 'Vaccinations', 'widget': VaccinationSurvey()},
   {'title': 'Pathology', 'widget': const PathologySurvey()},

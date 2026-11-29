@@ -37,8 +37,8 @@ import 'package:healthpod/providers/tab_state.dart';
 
 final List<Map<String, dynamic>> tablePanels = [
   {'title': 'Appointments', 'widget': const AppointmentEditorPage()},
-  {'title': 'Health Profile', 'widget': const HealthProfileHistoryPage()},
-  {'title': 'Blood Pressure', 'widget': const BPEditorPage()},
+  {'title': 'Profile', 'widget': const HealthProfileHistoryPage()},
+  {'title': 'Heart', 'widget': const BPEditorPage()},
   {'title': 'Medications', 'widget': const MedicationEditorPage()},
   {'title': 'Vaccinations', 'widget': const VaccinationEditorPage()},
   {'title': 'Pathology', 'widget': const PathologyEditorPage()},

@@ -100,7 +100,9 @@ class _HealthProfileSummaryState extends State<HealthProfileSummary> {
         title: MarkdownTooltip(
           message: '''
 
-            **Health Profile:** Your body measurements, each kept with the date
+            **Health Profile**
+
+            Your body measurements, each kept with the date
             you recorded it.
 
             Weight, height, waist and hip are entered from the **Add** tab and
@@ -129,7 +131,9 @@ class _HealthProfileSummaryState extends State<HealthProfileSummary> {
           MarkdownTooltip(
             message: '''
 
-              **Refresh:** Re-read your measurements from your pod, picking up
+              **Refresh**
+
+              Re-read your measurements from your pod, picking up
               anything recorded since this screen was opened.
 
             ''',

@@ -68,11 +68,11 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  test('sits between Appointments and Blood Pressure in every tab', () {
+  test('sits between Appointments and Heart in every tab', () {
     const expected = [
       'Appointments',
-      'Health Profile',
-      'Blood Pressure',
+      'Profile',
+      'Heart',
       'Medications',
       'Vaccinations',
       'Pathology',

@@ -224,7 +224,9 @@ class _VaccinationVisualisationState extends State<VaccinationVisualisation> {
                     icon: const MarkdownTooltip(
                       message: '''
 
-                      **Refresh:** Tap here to reload your vaccination history data.
+                      **Refresh**
+
+                      Tap here to reload your vaccination history data.
 
                       ''',
                       child: Icon(Icons.refresh),

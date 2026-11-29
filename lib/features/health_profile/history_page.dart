@@ -131,7 +131,9 @@ class _HealthProfileHistoryPageState
         title: const MarkdownTooltip(
           message: '''
 
-            **Health Profile history:** Every set of measurements you have
+            **Health Profile history**
+
+            Every set of measurements you have
             recorded, most recent first.
 
             Each row is one entry, holding only the measurements entered at
@@ -154,12 +156,14 @@ class _HealthProfileHistoryPageState
           if (!_isLoading)
             AddRecordButton(
               label: 'Add New Health Profile',
-              onPressed: () => openAddTab(ref, 'Health Profile'),
+              onPressed: () => openAddTab(ref, 'Profile'),
             ),
           MarkdownTooltip(
             message: '''
 
-              **Refresh:** Re-read the recorded measurements from your pod.
+              **Refresh**
+
+              Re-read the recorded measurements from your pod.
 
             ''',
             child: IconButton(

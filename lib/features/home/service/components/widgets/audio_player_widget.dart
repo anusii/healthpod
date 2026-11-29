@@ -70,7 +70,21 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       width: 32,
       height: 32,
       child: MarkdownTooltip(
-        message: _isPlaying ? '**Stop** audio' : '**Play** audio explanation',
+        message: _isPlaying
+            ? '''
+
+**Stop**
+
+Stop playing the audio explanation.
+
+'''
+            : '''
+
+**Play**
+
+Listen to an audio explanation, read aloud.
+
+''',
         child: IconButton(
           icon: Icon(
             _isPlaying ? Icons.stop : Icons.volume_up,
