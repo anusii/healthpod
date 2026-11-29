@@ -157,6 +157,10 @@ jobs:
             ! -name '*.chopper.dart' \
             ! -name '*.part.dart' \
             ! -name '*.config.dart' \
+            ! -name '*.pb.dart' \
+            ! -name '*.pbenum.dart' \
+            ! -name '*.pbjson.dart' \
+            ! -name '*.pbgrpc.dart' \
             -exec grep -L "Copyright" {} \;)
           if [ -n "$missing_copyright" ]; then
             echo "❌ Files missing copyright headers:"
