@@ -1,0 +1,50 @@
+# Changes here will be overwritten by Copier. Change a value with
+# `copier update --data key=value` or by editing it here and running
+# `copier update`.
+_commit: v0.8.11
+_src_path: gh:gjwgit/fluttertmpl
+kind: app
+android: true
+app: healthpod
+owner: anusii
+copyright: 2025, Software Innovation Institute ANU
+publisher: Software Innovation Institute ANU
+name: HealthPod
+summary: Privacy preserving health document management and analysis using PODs
+comment: Simple, Private, Secure Flutter Health Data Manager
+categories:
+- Utility
+- MedicalSoftware
+keywords:
+- health
+- blood pressure
+- medical
+- solid
+- pod
+build: {}
+deb: {}
+snap:
+  stage-packages:
+  - libgstreamer1.0-0
+  - libgstreamer-plugins-base1.0-0
+  - libgstreamer-plugins-good1.0-0
+  - gstreamer1.0-plugins-good
+  - gstreamer1.0-plugins-base
+windows:
+  appid: 85ebe0b2-aa0a-4c65-b800-87b7af070424
+  winget: Togaware
+install:
+  folder: /var/www/html/web/installers/
+  host: solidcommunity.au
+  prod: true
+  url: https://solidcommunity.au/installers/
+stores: {}
+flatpak: null
+description: |
+  HealthPod supports the collection of health related data and its
+  analysis using modern AI tools. All documents are stored within a
+  personal online data store (Pod) within your Data Vault on a Solid
+  Server. Collect your medical reports, doctor's notes, fitness data,
+  and much more, to save to your Pod. We are adding privacy preserving
+  AI tools to then analyse your own data and to allow you to interact,
+  using the AI tools, with your data and learn about your health.
