@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/widgets/action_buttons.dart';
+import 'package:healthpod/widgets/on_device_marker.dart';
 
 /// Creates a read-only [DataRow] for displaying a single [BPObservation].
 ///
@@ -55,7 +56,14 @@ DataRow buildDisplayRow({
 }) {
   final cells = <DataCell>[
     DataCell(
-      Text(DateFormat('yyyy-MM-dd HH:mm').format(observation.timestamp)),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Text(DateFormat('yyyy-MM-dd HH:mm').format(observation.timestamp)),
+          if (observation.isLocal) const OnDeviceMarker(),
+        ],
+      ),
     ),
     DataCell(Text('${observation.systolic.round()}')),
     DataCell(Text('${observation.diastolic.round()}')),

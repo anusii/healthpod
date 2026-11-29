@@ -26,6 +26,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:solidui/solidui.dart';
 
+import 'package:healthpod/dialogs/session_expired.dart';
 import 'package:healthpod/utils/fetch_web_id.dart';
 import 'package:healthpod/utils/initialise_feature_folders.dart';
 import 'package:healthpod/utils/is_logged_in.dart';
@@ -46,6 +47,13 @@ class HomeStateManager {
 
     final footerData = await initialiseFooterData(context);
     onStateUpdate(footerData.webId, footerData.isKeySaved);
+
+    // 20261128 gjw Someone who has logged in before but whose session has
+    // since lapsed is told that new readings now stay on this device.
+
+    if (footerData.webId == null && context.mounted) {
+      await noteExpiredSession(context);
+    }
 
     // Then initialise feature folders if user is logged in.
     // webId will only be non-null if the user is actively logged in

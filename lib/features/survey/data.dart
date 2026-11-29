@@ -34,6 +34,8 @@ import 'package:solidpod/solidpod.dart';
 import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/constants/paths.dart';
 import 'package:healthpod/features/bp/bad_readings.dart';
+import 'package:healthpod/utils/device_store.dart';
+import 'package:healthpod/utils/is_logged_in.dart';
 
 /// Survey data widget.
 ///
@@ -59,10 +61,15 @@ class SurveyData {
 
     // Fetch POD data.
 
-    if (context.mounted) {
+    if (context.mounted && await isLoggedIn()) {
       final podData = await fetchPodSurveyData(unreadable);
       allData.addAll(podData);
     }
+
+    // 20261128 gjw Readings saved on this device while not logged in are
+    // shown alongside those in the Pod until they are synced.
+
+    allData.addAll(await fetchDeviceSurveyData());
 
     // 20261128 gjw Offer to delete files without a reading. Not awaited, so
     // the chart shows behind the dialog rather than waiting on the answer.
@@ -109,6 +116,25 @@ class SurveyData {
     );
 
     return entries;
+  }
+
+  /// Fetches the readings kept on this device, leaving out any file that is
+  /// not JSON holding a reading.
+
+  static Future<List<Map<String, dynamic>>> fetchDeviceSurveyData() async {
+    final records = await DeviceStore.readAll('blood_pressure');
+    final data = <Map<String, dynamic>>[];
+
+    for (final MapEntry(key: file, value: content) in records.entries) {
+      try {
+        final entry = json.decode(content);
+        if (entry is Map<String, dynamic> && hasReading(entry)) data.add(entry);
+      } catch (e) {
+        debugPrint('Error parsing device file $file: $e');
+      }
+    }
+
+    return data;
   }
 
   /// Fetches survey data from POD storage.

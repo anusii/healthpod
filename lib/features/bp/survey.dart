@@ -26,13 +26,15 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:solidui/solidui.dart' show showPositiveSnackBar;
 
 import 'package:healthpod/constants/blood_pressure_survey.dart';
+import 'package:healthpod/dialogs/alert.dart';
+import 'package:healthpod/features/bp/obs/model.dart';
+import 'package:healthpod/features/bp/obs/service.dart';
 import 'package:healthpod/features/survey/form.dart';
 import 'package:healthpod/features/survey/question.dart';
-import 'package:healthpod/utils/handle_submit.dart';
-import 'package:healthpod/utils/save_response_locally.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
+import 'package:healthpod/utils/is_logged_in.dart';
 
 /// A page for collecting blood pressure survey data.
 
@@ -43,47 +45,47 @@ class BPSurvey extends StatelessWidget {
   /// Creates a new [BPSurvey] widget.
   BPSurvey({super.key}) : questions = HealthSurveyConstants.questions;
 
-  /// Saves the survey responses to a local file.
-
-  Future<void> _saveResponsesLocally(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseLocally(
-      context: context,
-      responses: responses,
-      filePrefix: 'blood_pressure',
-      dialogTitle: 'Save Blood Pressure Survey',
-    );
-  }
-
-  /// Saves the survey responses directly to POD.
-
-  Future<void> _saveResponsesToPod(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseToPod(
-      context: context,
-      responses: responses,
-      podPath: 'blood_pressure',
-      filePrefix: 'blood_pressure',
-    );
-  }
-
   /// Handles the submission of the survey.
+  ///
+  /// 20261129 gjw Saved straight away, with no dialog asking where: to the
+  /// Pod when logged in, and otherwise to this device until it is synced from
+  /// Data. The dialog's choices, including exporting to a file, added a step
+  /// to every reading for options rarely wanted.
 
   Future<void> _handleSubmit(
     BuildContext context,
     Map<String, dynamic> responses,
   ) async {
-    await handleSurveySubmit(
-      context: context,
-      responses: responses,
-      saveLocally: _saveResponsesLocally,
-      saveToPod: _saveResponsesToPod,
-      title: 'Save Blood Pressure Survey',
-      navigateBack: false,
+    final onDevice = !await isLoggedIn();
+    final observation = BPObservation.fromJson({
+      'timestamp': DateTime.now().toIso8601String(),
+      'responses': responses,
+    }).copyWith(isLocal: onDevice);
+
+    if (!context.mounted) return;
+
+    try {
+      await BPEditorService().saveObservationToPod(
+        context: context,
+        observation: observation,
+        isNew: true,
+        oldObservation: null,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        await alert(context, 'The reading was not saved: $e', 'Save Failed');
+      }
+      return;
+    }
+
+    if (!context.mounted) return;
+
+    showPositiveSnackBar(
+      context,
+      onDevice
+          ? 'Reading saved on this device. Log in and use Sync To Pod '
+              'under Data to move it to your Pod.'
+          : 'Reading saved to your Pod.',
     );
   }
 

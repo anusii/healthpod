@@ -59,12 +59,18 @@ class BPObservation {
 
   final String notes;
 
+  /// Whether the observation is kept on this device rather than in the Pod.
+  /// Not saved: it records where the observation was read from.
+
+  final bool isLocal;
+
   BPObservation({
     required this.timestamp,
     required this.systolic,
     required this.diastolic,
     required this.heartRate,
     required this.notes,
+    this.isLocal = false,
   });
 
   /// Creates a BPObservation from JSON data.
@@ -114,6 +120,7 @@ class BPObservation {
     double? diastolic,
     double? heartRate,
     String? notes,
+    bool? isLocal,
   }) {
     return BPObservation(
       timestamp: timestamp ?? this.timestamp,
@@ -121,6 +128,7 @@ class BPObservation {
       diastolic: diastolic ?? this.diastolic,
       heartRate: heartRate ?? this.heartRate,
       notes: notes ?? this.notes,
+      isLocal: isLocal ?? this.isLocal,
     );
   }
 }

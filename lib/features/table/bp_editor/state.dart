@@ -246,6 +246,11 @@ class BPEditorState with ChangeNotifier {
       diastolic: values['diastolic'],
       heartRate: values['heartRate'],
       notes: controllers.notesController?.text,
+
+      // 20261128 gjw A new reading made while not logged in is kept on this
+      // device; an existing one stays wherever it already is.
+
+      isLocal: isNewObservation ? !editorService.podAvailable : null,
     );
 
     await editorService.saveObservationToPod(

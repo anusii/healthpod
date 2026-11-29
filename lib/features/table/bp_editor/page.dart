@@ -26,7 +26,9 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:solidui/solidui.dart' show showPositiveSnackBar;
 
+import 'package:healthpod/dialogs/alert.dart';
 import 'package:healthpod/dialogs/confirm_delete.dart';
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
@@ -35,6 +37,7 @@ import 'package:healthpod/features/table/bp_editor/widgets/desktop_layout.dart';
 import 'package:healthpod/features/table/bp_editor/widgets/mobile_layout.dart';
 import 'package:healthpod/utils/show_delete_result.dart';
 import 'package:healthpod/widgets/data_page_header.dart';
+import 'package:healthpod/widgets/sync_to_pod_button.dart';
 
 /// The main editor page for blood pressure observations.
 
@@ -209,6 +212,42 @@ class _BPEditorPageState extends State<BPEditorPage> {
     }
   }
 
+  /// Copies the readings kept on this device to the Pod, then reloads.
+
+  Future<void> _handleSync(List<BPObservation> local) async {
+    final List<BPObservation> remaining;
+    try {
+      remaining = await editorService.syncToPod(local);
+    } catch (e) {
+      if (mounted) {
+        await alert(context, 'Could not reach your Pod: $e', 'Sync Failed');
+      }
+      return;
+    }
+
+    if (!mounted) return;
+
+    final synced = local.length - remaining.length;
+    if (remaining.isEmpty) {
+      showPositiveSnackBar(
+        context,
+        'Synced $synced reading${synced == 1 ? '' : 's'} to your Pod.',
+      );
+    } else {
+      final times =
+          remaining.map((obs) => '• ${obs.timestamp.toLocal()}').join('\n');
+      await alert(
+        context,
+        'Synced $synced of ${local.length} readings to your Pod. These '
+            'stay on this device, because your Pod already holds a reading '
+            'with the same time or the copy failed:\n\n$times',
+        'Sync Incomplete',
+      );
+    }
+
+    await _loadData();
+  }
+
   /// Handles timestamp changes during editing.
 
   void _handleTimestampChanged(DateTime newTimestamp) {
@@ -254,6 +293,7 @@ class _BPEditorPageState extends State<BPEditorPage> {
   Widget build(BuildContext context) {
     final error = editorState.error;
     final isLoading = editorState.isLoading;
+    final local = editorState.observations.where((o) => o.isLocal).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -267,6 +307,14 @@ class _BPEditorPageState extends State<BPEditorPage> {
               count: editorState.savedObservationCount,
               singular: 'observation',
               plural: 'observations',
+            ),
+          // 20261128 gjw Readings saved while not logged in can be moved to
+          // the Pod once logged in.
+
+          if (!isLoading && editorService.podAvailable && local.isNotEmpty)
+            SyncToPodButton(
+              count: local.length,
+              onPressed: () => _handleSync(local),
             ),
           if (!isLoading)
             AddRecordButton(

@@ -37,21 +37,63 @@ import 'package:healthpod/features/bp/bad_readings.dart';
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/features/survey/data.dart';
 import 'package:healthpod/utils/delete_pod_file_with_fallback.dart';
+import 'package:healthpod/utils/device_store.dart';
 import 'package:healthpod/utils/format_timestamp_for_filename.dart';
 import 'package:healthpod/utils/get_feature_path.dart';
+import 'package:healthpod/utils/is_logged_in.dart';
 import 'package:healthpod/utils/map_with_concurrency.dart';
 import 'package:healthpod/utils/observation_folder_key.dart';
 
-/// Handles loading/saving/deleting BP observations from the Pod.
+/// Handles loading/saving/deleting BP observations from the Pod, and from
+/// this device for those saved while not logged in.
 
 class BPEditorService {
   /// The type of data being handled.
 
   static const String feature = 'blood_pressure';
 
-  /// Load all BP observations from `healthpod/data/blood_pressure` directory.
+  /// Whether the last [loadData] found the user logged in to their Pod.
+
+  bool podAvailable = false;
+
+  /// Load all BP observations: those in the Pod when logged in, and those
+  /// kept on this device, marked [BPObservation.isLocal].
 
   Future<List<BPObservation>> loadData(BuildContext context) async {
+    podAvailable = await isLoggedIn();
+
+    final fromPod = podAvailable && context.mounted
+        ? await _loadFromPod(context)
+        : <BPObservation>[];
+
+    return [...fromPod, ...await _loadFromDevice()];
+  }
+
+  /// Load the observations kept on this device.
+
+  Future<List<BPObservation>> _loadFromDevice() async {
+    final observations = <BPObservation>[];
+    final records = await DeviceStore.readAll(feature);
+
+    for (final MapEntry(key: file, value: content) in records.entries) {
+      try {
+        final data = json.decode(content);
+        if (data is Map<String, dynamic> && SurveyData.hasReading(data)) {
+          observations.add(
+            BPObservation.fromJson(data).copyWith(isLocal: true),
+          );
+        }
+      } catch (e) {
+        debugPrint('Error parsing device file $file: $e');
+      }
+    }
+
+    return observations;
+  }
+
+  /// Load all BP observations from `healthpod/data/blood_pressure` directory.
+
+  Future<List<BPObservation>> _loadFromPod(BuildContext context) async {
     final podDirPath = getFeaturePath(feature);
     final dirUrl = await getDirUrl(podDirPath);
     final resources = await getResourcesInContainer(dirUrl);
@@ -142,7 +184,8 @@ class BPEditorService {
   }
 
   /// Save a BP observation to Pod. If this is an existing observation update,
-  /// remove the old file first.
+  /// remove the old file first. An observation kept on this device is saved
+  /// there instead.
 
   Future<void> saveObservationToPod({
     required BuildContext context,
@@ -150,6 +193,17 @@ class BPEditorService {
     required bool isNew,
     required BPObservation? oldObservation,
   }) async {
+    if (observation.isLocal) {
+      if (!isNew && oldObservation != null) {
+        final old = _filenameFromTimestamp(oldObservation.timestamp);
+        await DeviceStore.delete(feature, old);
+      }
+
+      final file = _filenameFromTimestamp(observation.timestamp);
+      await DeviceStore.write(feature, file, json.encode(observation.toJson()));
+      return;
+    }
+
     try {
       // Delete old file if not a new observation.
 
@@ -201,6 +255,12 @@ class BPEditorService {
     BuildContext context,
     BPObservation observation,
   ) async {
+    if (observation.isLocal) {
+      final file = _filenameFromTimestamp(observation.timestamp);
+      await DeviceStore.delete(feature, file);
+      return;
+    }
+
     try {
       // Log the resources in the directory for debugging.
 
@@ -232,6 +292,39 @@ class BPEditorService {
 
       throw Exception('Failed to delete blood pressure observation: $e');
     }
+  }
+
+  /// Copies [local] observations from this device to the Pod, removing each
+  /// from the device once written. Returns those left on the device: a Pod
+  /// file of the same name already exists, or the write failed.
+
+  Future<List<BPObservation>> syncToPod(List<BPObservation> local) async {
+    final dirUrl = await getDirUrl(getFeaturePath(feature));
+    final inPod = (await getResourcesInContainer(dirUrl)).files.toSet();
+    final remaining = <BPObservation>[];
+
+    for (final obs in local) {
+      final file = _filenameFromTimestamp(obs.timestamp);
+
+      // 20261128 gjw Only an observation not already in the Pod is copied.
+      // One whose file name is taken stays on the device to be looked at,
+      // rather than overwriting the Pod copy or being silently dropped.
+
+      if (inPod.contains(file)) {
+        remaining.add(obs);
+        continue;
+      }
+
+      try {
+        await writeHealthRecord('$feature/$file', json.encode(obs.toJson()));
+        await DeviceStore.delete(feature, file);
+      } catch (e) {
+        debugPrint('Error syncing $file to the Pod: $e');
+        remaining.add(obs);
+      }
+    }
+
+    return remaining;
   }
 
   /// Helper to generate the consistent file name from an observation's timestamp.

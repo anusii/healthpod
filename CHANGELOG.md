@@ -28,6 +28,10 @@ We make this project available for free so if you appreciate the app
 then please show some ❤️ and tap on the star at
 [GitHub](https://github.com/anusii/healthpod) to support our work.
 
+## 1.2 Use without logging in, syncing to the Pod later
+
++ Run without login, keeping blood pressure on device until synced [1.2.0 20261129 gjw]
+
 ## 1.1
 
 + Open the Linux window at its saved size [1.1.14 20261128 gjw]

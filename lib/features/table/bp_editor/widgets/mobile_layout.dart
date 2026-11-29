@@ -31,6 +31,7 @@ import 'package:healthpod/features/bp/obs/service.dart';
 import 'package:healthpod/features/table/bp_editor/state.dart';
 import 'package:healthpod/features/table/bp_editor/widgets/utils.dart';
 import 'package:healthpod/widgets/action_buttons.dart';
+import 'package:healthpod/widgets/on_device_marker.dart';
 
 /// Builds the mobile layout for the blood pressure editor.
 ///
@@ -80,6 +81,7 @@ class BPEditorMobileLayout extends StatelessWidget {
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: ExpansionTile(
+            leading: obs.isLocal ? const OnDeviceMarker() : null,
             title: Text(
               DateFormat('yyyy-MM-dd HH:mm').format(obs.timestamp),
               style: Theme.of(context).textTheme.titleMedium,

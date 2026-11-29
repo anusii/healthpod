@@ -40,6 +40,10 @@ import 'package:healthpod/home.dart';
 
 Widget createSolidLogin(BuildContext context) {
   return SolidLogin(
+    // 20261128 gjw Login is not required to use HealthPod. Readings are kept
+    // on this device until the user logs in and syncs them to the Pod.
+
+    skipLogin: true,
     appDirectory: 'healthpod',
     title: 'Health Pod\nManage and Query Health Docs',
     image: const AssetImage('assets/images/app_image.jpg'),
