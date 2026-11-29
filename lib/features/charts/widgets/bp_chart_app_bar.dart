@@ -59,6 +59,23 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               * **Diastolic**: Lower number - Pressure when heart relaxes
 
+              The shading follows the systolic (upper) line: green is normal,
+              pale red is high, and deeper red is danger. The dashed lines
+              mark the top of the normal range, 120 systolic and 80
+              diastolic. If your readings are often above them, talk
+              to your doctor, who can confirm them and advise on lifestyle
+              changes or treatment.
+
+              **Danger** is the red line at 180 systolic. A reading at or
+              above it, or a diastolic at or above 120, is a hypertensive
+              crisis. Wait five minutes and measure again. If it is still
+              that high, contact your doctor straight away. If you also have
+              chest pain, shortness of breath, back pain, numbness, weakness,
+              a change in vision or difficulty speaking, call 000 for an
+              ambulance.
+
+              This chart is for your information and is not medical advice.
+
             ''',
             child: Row(
               children: [

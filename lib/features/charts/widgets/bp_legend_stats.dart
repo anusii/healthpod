@@ -76,9 +76,9 @@ class BPLegendStats extends StatelessWidget {
 
                           **Systolic Blood Pressure**
 
-                          The top number in your reading.
-                          Measures the pressure when your heart contracts to pump blood.
-                          Normal reading is typically below 120 mmHg.
+                          This is the top number in your reading.
+                          It measures the pressure when your heart contracts to pump blood.
+                          A normal reading is typically below 120 mmHg.
 
                         ''',
                         child: Row(
@@ -138,9 +138,9 @@ class BPLegendStats extends StatelessWidget {
 
                           **Diastolic Blood Pressure**
 
-                          The bottom number in your reading.
-                          Measures the pressure when your heart relaxes between beats.
-                          Normal reading is typically below 80 mmHg.
+                          This is the bottom number in your reading.
+                          It measures the pressure when your heart relaxes between beats.
+                          A normal reading is typically below 80 mmHg.
 
                         ''',
                         child: Row(

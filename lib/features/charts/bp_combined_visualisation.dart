@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:healthpod/features/charts/widgets/bp_chart_app_bar.dart';
 import 'package:healthpod/features/charts/widgets/bp_legend_stats.dart';
 import 'package:healthpod/features/charts/widgets/bp_line_chart.dart';
+import 'package:healthpod/features/charts/widgets/heart_rate_section.dart';
 import 'package:healthpod/features/survey/data.dart';
 
 /// Combined blood pressure visualisation widget.
@@ -105,19 +106,32 @@ class _BPCombinedVisualisationState extends State<BPCombinedVisualisation> {
       return const Center(child: Text('No data available'));
     }
 
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          const BPChartAppBar(),
+    // 20261130 gjw The page scrolls, with the heart rate chart beneath the
+    // blood pressure one. The blood pressure chart still fills most of the
+    // first screen, leaving room for its legend.
 
-          // Main chart area showing blood pressure trends.
-          Expanded(child: BPLineChart(surveyData: _surveyData)),
-          const SizedBox(height: 16),
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            const BPChartAppBar(),
 
-          // Legend and statistics card.
-          BPLegendStats(surveyData: _surveyData),
-        ],
+            // Main chart area showing blood pressure trends.
+            SizedBox(
+              height: (constraints.maxHeight - 260).clamp(300, 600),
+              child: BPLineChart(surveyData: _surveyData),
+            ),
+            const SizedBox(height: 16),
+
+            // Legend and statistics card.
+            BPLegendStats(surveyData: _surveyData),
+            const SizedBox(height: 24),
+
+            // Heart rate, against its advisory ranges.
+            HeartRateSection(surveyData: _surveyData, chartHeight: 300),
+          ],
+        ),
       ),
     );
   }

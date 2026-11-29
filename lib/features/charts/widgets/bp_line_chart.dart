@@ -27,13 +27,12 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/features/charts/widgets/bp_chart_data_manager.dart';
 import 'package:healthpod/features/charts/widgets/bp_chart_y_axis.dart';
-import 'package:healthpod/utils/get_month_abbrev.dart';
+import 'package:healthpod/features/charts/widgets/chart_date_label.dart';
 import 'package:healthpod/utils/parse_numeric_input.dart';
 
 /// Main line chart widget for displaying blood pressure trends.
@@ -133,6 +132,30 @@ class _BPLineChartState extends State<BPLineChart> {
 
   LineChartData _chartData(ThemeData theme) => LineChartData(
         backgroundColor: theme.colorScheme.surface,
+
+        // 20261130 gjw Shaded like the heart rate chart: normal, high and
+        // danger, by the systolic thresholds. There is no low band, which by
+        // those thresholds would hold every normal diastolic reading.
+
+        rangeAnnotations: RangeAnnotations(
+          horizontalRangeAnnotations: [
+            HorizontalRangeAnnotation(
+              y1: BPChartYAxis.minY,
+              y2: 120,
+              color: Colors.green.withValues(alpha: 0.08),
+            ),
+            HorizontalRangeAnnotation(
+              y1: 120,
+              y2: 180,
+              color: theme.colorScheme.error.withValues(alpha: 0.08),
+            ),
+            HorizontalRangeAnnotation(
+              y1: 180,
+              y2: BPChartYAxis.maxY,
+              color: theme.colorScheme.error.withValues(alpha: 0.18),
+            ),
+          ],
+        ),
         extraLinesData: ExtraLinesData(
           horizontalLines: [
             /// Danger systolic threshold line (180 mmHg).
@@ -243,7 +266,8 @@ class _BPLineChartState extends State<BPLineChart> {
               showTitles: true,
               reservedSize: BPChartYAxis.dateHeight,
               interval: 1,
-              getTitlesWidget: (value, meta) => _buildXAxisLabel(value, theme),
+              getTitlesWidget: (value, meta) =>
+                  buildChartDateLabel(surveyData, value, theme),
             ),
           ),
 
@@ -395,54 +419,6 @@ class _BPLineChartState extends State<BPLineChart> {
     }
 
     return items;
-  }
-
-  /// Builds X-axis labels showing dates.
-
-  Widget _buildXAxisLabel(double value, ThemeData theme) {
-    final index = value.toInt();
-    if (index >= 0 && index < surveyData.length && value == index.toDouble()) {
-      final date = DateTime.parse(surveyData[index]['timestamp']);
-      final previous = index == 0
-          ? null
-          : DateTime.parse(surveyData[index - 1]['timestamp']);
-
-      // Show year if this is first data point or if year changed from previous
-      // point.
-
-      bool showYear = previous == null || previous.year != date.year;
-
-      // Several observations can be recorded on the one day, so label the
-      // later ones with their time rather than repeating the date.
-
-      final sameDay = previous != null &&
-          previous.year == date.year &&
-          previous.month == date.month &&
-          previous.day == date.day;
-
-      /// Date label with hover tooltip showing time.
-
-      return Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: MarkdownTooltip(
-          message: '''
-
-            **Time:** ${DateFormat('HH:mm').format(date)}
-
-          ''',
-          child: Text(
-            sameDay
-                ? DateFormat('HH:mm').format(date)
-                : '${date.day} ${getMonthAbbrev(date.month)}${showYear ? " '${(date.year % 100).toString().padLeft(2, '0')}" : ""}',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: sameDay ? Colors.grey[500] : theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      );
-    }
-    return const Text('');
   }
 
   /// Builds Y-axis labels showing pressure values.
