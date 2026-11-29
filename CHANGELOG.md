@@ -30,7 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 1.2 Use without logging in, syncing to the Pod later
 
-+ Run without login, keeping blood pressure on device until synced [1.2.0 20261129 gjw]
++ Support no login, blood pressure on device until synced [1.2.0 20261129 gjw]
 
 ## 1.1
 
