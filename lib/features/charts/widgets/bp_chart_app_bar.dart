@@ -50,31 +50,19 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               **Blood Pressure**
 
-              A vital measurement of cardiovascular health.
-              It shows how strongly your blood pushes against artery walls.
+              Recorded in mmHg as **systolic** (heart contracting) over
+              **diastolic** (heart relaxing).
 
-              Blood pressure is measured in millimeters of mercury (mmHg) and recorded as two numbers: systolic/diastolic.
+              Shading follows the systolic line: green normal, pale red
+              high, deep red danger. Dashed lines mark the normal limits,
+              120/80. If you are often above them, see your doctor.
 
-              * **Systolic**: Upper number - Pressure when heart contracts
+              **Danger** is 180 systolic or 120 diastolic. Re-measure after
+              five minutes; if still that high, contact your doctor now.
+              With chest pain, breathlessness, numbness, weakness, vision or
+              speech changes, call 000.
 
-              * **Diastolic**: Lower number - Pressure when heart relaxes
-
-              The shading follows the systolic (upper) line: green is normal,
-              pale red is high, and deeper red is danger. The dashed lines
-              mark the top of the normal range, 120 systolic and 80
-              diastolic. If your readings are often above them, talk
-              to your doctor, who can confirm them and advise on lifestyle
-              changes or treatment.
-
-              **Danger** is the red line at 180 systolic. A reading at or
-              above it, or a diastolic at or above 120, is a hypertensive
-              crisis. Wait five minutes and measure again. If it is still
-              that high, contact your doctor straight away. If you also have
-              chest pain, shortness of breath, back pain, numbness, weakness,
-              a change in vision or difficulty speaking, call 000 for an
-              ambulance.
-
-              This chart is for your information and is not medical advice.
+              Not medical advice.
 
             ''',
             child: Row(
