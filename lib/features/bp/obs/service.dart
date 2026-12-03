@@ -40,8 +40,40 @@ import 'package:healthpod/utils/get_feature_path.dart';
 import 'package:healthpod/utils/map_with_concurrency.dart';
 import 'package:healthpod/utils/observation_folder_key.dart';
 
-/// Handles loading/saving/deleting BP observations from the Pod.
+/// Decrypted JSON records and the number that could not be read or decoded.
+class BPReadReport {
+  const BPReadReport(this.records, this.skipped, this.unreadable);
+  final List<String> records;
+  final int skipped;
+  final int unreadable;
+}
 
+/// Validate the JSON envelope without requiring optional observation fields.
+BPReadReport parseDecryptedBPRecords(List<String?> contents) {
+  final records = <String>[];
+  var skipped = 0;
+  var unreadable = 0;
+  for (final content in contents) {
+    if (content == null ||
+        content == SolidFunctionCallStatus.fail.toString() ||
+        content == SolidFunctionCallStatus.notLoggedIn.toString()) {
+      skipped++;
+      unreadable++;
+      continue;
+    }
+    try {
+      if (json.decode(content) is! Map<String, dynamic>) {
+        throw const FormatException();
+      }
+      records.add(content);
+    } on FormatException {
+      skipped++;
+    }
+  }
+  return BPReadReport(records, skipped, unreadable);
+}
+
+/// Handles loading/saving/deleting BP observations from the Pod.
 class BPEditorService {
   /// The type of data being handled.
 
@@ -50,15 +82,29 @@ class BPEditorService {
   /// Load all BP observations from `healthpod/data/blood_pressure` directory.
 
   Future<List<BPObservation>> loadData(BuildContext context) async {
+    final report = await loadDecryptedRecords(context);
+    final observations = <BPObservation>[];
+    for (final record in report.records) {
+      try {
+        observations.add(BPObservation.fromJson(json.decode(record)));
+      } catch (_) {
+        debugPrint('A blood pressure record could not be parsed.');
+      }
+    }
+    return observations;
+  }
+
+  /// Read decrypted records without requiring heart rate or timestamp.
+  Future<BPReadReport> loadDecryptedRecords(BuildContext context) async {
     final podDirPath = getFeaturePath(feature);
     final dirUrl = await getDirUrl(podDirPath);
     final resources = await getResourcesInContainer(dirUrl);
 
     final files = resources.files.where((f) => f.endsWith('.enc.ttl')).toList();
 
-    if (files.isEmpty) return [];
+    if (files.isEmpty) return const BPReadReport([], 0, 0);
 
-    if (!context.mounted) return [];
+    if (!context.mounted) return const BPReadReport([], 0, 0);
 
     // Prompt for the security key once for the whole load. It used to be
     // asked for inside the loop, once per file, which repeated the same
@@ -69,7 +115,7 @@ class BPEditorService {
       const Text('Please enter your security key to access your health data'),
     );
 
-    if (!context.mounted) return [];
+    if (!context.mounted) return const BPReadReport([], 0, 0);
 
     // Read the files with several requests in flight. Each reading is its own
     // file on the POD, and the reads are independent, so waiting for one
@@ -83,41 +129,15 @@ class BPEditorService {
           // Use relative path for file operations to match writePod behaviour.
 
           return await readPod('$feature/$file');
-        } catch (e) {
+        } catch (_) {
           // File might not exist anymore (deleted, moved, or corrupted).
 
-          debugPrint('Error reading file $file: $e');
           return null;
         }
       },
     );
 
-    final List<BPObservation> loadedObservations = [];
-
-    for (var i = 0; i < files.length; i++) {
-      final content = contents[i];
-
-      if (content == null ||
-          content == SolidFunctionCallStatus.fail.toString() ||
-          content == SolidFunctionCallStatus.notLoggedIn.toString()) {
-        continue;
-      }
-
-      try {
-        // Check if returns RDF instead of JSON.
-
-        if (content.startsWith('@prefix') || content.contains('<http')) {
-          continue;
-        }
-
-        final data = json.decode(content);
-        loadedObservations.add(BPObservation.fromJson(data));
-      } catch (e) {
-        debugPrint('Error parsing file ${files[i]}: $e');
-      }
-    }
-
-    return loadedObservations;
+    return parseDecryptedBPRecords(contents);
   }
 
   /// Save a BP observation to Pod. If this is an existing observation update,

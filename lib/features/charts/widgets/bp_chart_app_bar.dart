@@ -28,6 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
 
 import 'package:healthpod/features/charts/widgets/bp_analyse_button.dart';
+import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
 import 'package:healthpod/utils/url_launcher_util.dart';
 
 /// App bar widget with educational tooltips about blood pressure.
@@ -43,11 +44,14 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = Theme.of(context);
 
     return AppBar(
-      title: Row(
-        children: [
-          // Main title with basic BP explanation.
-          MarkdownTooltip(
-            message: '''
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            // Main title with basic BP explanation.
+            MarkdownTooltip(
+              message: '''
 
               **Blood Pressure:** A vital measurement of cardiovascular health.
               It shows how strongly your blood pushes against artery walls.
@@ -59,22 +63,23 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
               * **Diastolic**: Lower number - Pressure when heart relaxes
 
             ''',
-            child: Row(
-              children: [
-                const Text(
-                  'Blood Pressure Trends',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.info_outline,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  size: 20,
-                ),
-              ],
+              child: Row(
+                children: [
+                  const Text(
+                    'Blood Pressure Trends',
+                    style: TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.info_outline,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       backgroundColor: theme.colorScheme.surface,
       actions: [
@@ -141,6 +146,8 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
         // Analyse: share the readings with the Analyser Pod and show the
         // chart it returns, marked with this user's averages and everyone's.
         const BPAnalyseButton(),
+
+        const BPLocalAnalyseButton(),
 
         // AHA Link Button.
         Padding(
