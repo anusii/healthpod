@@ -28,6 +28,10 @@ We make this project available for free so if you appreciate the app
 then please show some ❤️ and tap on the star at
 [GitHub](https://github.com/anusii/healthpod) to support our work.
 
+## 2.0 Review and Redesign
+
++ Appointments and Profile on Home, calendar month arrows [2.0.0 20261208 gjw]
+
 ## 1.2 Use without logging in, syncing to the Pod later
 
 + Shorter Blood Pressure Trends tooltip [1.2.6 20261130 gjw]

@@ -28,16 +28,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/survey.dart';
-import 'package:healthpod/features/diary/survey.dart';
-import 'package:healthpod/features/health_profile/survey.dart';
 import 'package:healthpod/features/medication/survey.dart';
 import 'package:healthpod/features/pathology/importer.dart';
 import 'package:healthpod/features/vaccination/survey.dart';
 import 'package:healthpod/providers/tab_state.dart';
 
+// 20261208 gjw Appointments and Profile moved to the Home page.
+
 final List<Map<String, dynamic>> surveyPanels = [
-  {'title': 'Appointments', 'widget': AppointmentSurvey()},
-  {'title': 'Profile', 'widget': HealthProfileSurvey()},
   {'title': 'Heart', 'widget': BPSurvey()},
   {'title': 'Medications', 'widget': MedicationSurvey()},
   {'title': 'Vaccinations', 'widget': VaccinationSurvey()},

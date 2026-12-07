@@ -30,14 +30,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:healthpod/features/charts/bp_combined_visualisation.dart';
 import 'package:healthpod/features/charts/medication_visualisation.dart';
 import 'package:healthpod/features/charts/vaccination_visualisation.dart';
-import 'package:healthpod/features/diary/tab.dart';
-import 'package:healthpod/features/health_profile/summary.dart';
 import 'package:healthpod/features/pathology/visualisation.dart';
 import 'package:healthpod/providers/tab_state.dart';
 
+// 20261208 gjw Appointments and Profile moved to the Home page.
+
 final List<Map<String, dynamic>> chartPanels = [
-  {'title': 'Appointments', 'widget': const DiaryTab()},
-  {'title': 'Profile', 'widget': const HealthProfileSummary()},
   {'title': 'Heart', 'widget': const BPCombinedVisualisation()},
   {'title': 'Medications', 'widget': const MedicationVisualisation()},
   {'title': 'Vaccinations', 'widget': const VaccinationVisualisation()},

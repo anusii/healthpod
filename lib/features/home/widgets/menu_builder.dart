@@ -27,11 +27,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:solidui/solidui.dart';
 
 import 'package:healthpod/features/charts/tab.dart';
+import 'package:healthpod/features/home/tab.dart';
 import 'package:healthpod/features/home/widgets/file_management_content.dart';
 import 'package:healthpod/features/resources/tab.dart';
 import 'package:healthpod/features/table/tab.dart';
 import 'package:healthpod/features/update/tab.dart';
-import 'package:healthpod/widgets/home_page.dart';
 
 /// Utility class for building HealthPod navigation menu items.
 
@@ -41,17 +41,18 @@ class HealthPodMenuBuilder {
   /// Builds the basic HealthPod menu items.
 
   static List<SolidMenuItem> buildBasicHealthPodMenu() => [
-        SolidMenuItem(
+        const SolidMenuItem(
           title: 'Home',
           icon: Icons.home,
           tooltip: '''
 
     **Home**
 
-    Tap here to view your HealthPod overview and dashboard.
+    Tap here to view your HealthPod overview and dashboard, and to view,
+    add and manage your **Appointments** and your health **Profile**.
 
     ''',
-          child: HomePage(onNavigateToProfile: () {}),
+          child: HomeTab(),
         ),
         const SolidMenuItem(
           title: 'View',

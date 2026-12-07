@@ -27,17 +27,15 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:healthpod/features/diary/editor_page.dart';
-import 'package:healthpod/features/health_profile/history_page.dart';
 import 'package:healthpod/features/pathology/editor.dart';
 import 'package:healthpod/features/table/bp_editor/page.dart';
 import 'package:healthpod/features/table/medication_editor/page.dart';
 import 'package:healthpod/features/table/vaccination_editor/page.dart';
 import 'package:healthpod/providers/tab_state.dart';
 
+// 20261208 gjw Appointments and Profile moved to the Home page.
+
 final List<Map<String, dynamic>> tablePanels = [
-  {'title': 'Appointments', 'widget': const AppointmentEditorPage()},
-  {'title': 'Profile', 'widget': const HealthProfileHistoryPage()},
   {'title': 'Heart', 'widget': const BPEditorPage()},
   {'title': 'Medications', 'widget': const MedicationEditorPage()},
   {'title': 'Vaccinations', 'widget': const VaccinationEditorPage()},

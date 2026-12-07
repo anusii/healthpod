@@ -31,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:healthpod/dialogs/confirm_delete.dart';
 import 'package:healthpod/features/diary/models/appointment.dart';
 import 'package:healthpod/features/diary/service.dart';
-import 'package:healthpod/utils/open_add_tab.dart';
+import 'package:healthpod/features/home/widgets/section_tabs.dart';
 import 'package:healthpod/utils/show_delete_result.dart';
 import 'package:healthpod/widgets/action_buttons.dart';
 import 'package:healthpod/widgets/data_page_header.dart';
@@ -213,7 +213,7 @@ class _AppointmentEditorPageState extends ConsumerState<AppointmentEditorPage> {
           if (!_isLoading)
             AddRecordButton(
               label: 'Add New Appointment',
-              onPressed: () => openAddTab(ref, 'Appointments'),
+              onPressed: () => SectionTabs.openAdd(context),
             ),
         ],
       ),

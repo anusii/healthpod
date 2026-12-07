@@ -38,8 +38,6 @@ class TabCoordinator {
   /// place the tab order and the pod folders are tied together.
 
   static const List<String> _tabDirs = [
-    'diary', // Appointments.
-    'health_profile', // Health Profile.
     'blood_pressure', // Blood Pressure.
     'medication', // Medications.
     'vaccination', // Vaccinations.

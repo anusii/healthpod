@@ -248,14 +248,21 @@ class _DiaryTabState extends State<DiaryTab> {
             onYearChanged: (y) => setState(() {
               _focusedDay = DateTime(y, _focusedDay.month, _focusedDay.day);
             }),
+
+            // Step to the 1st so a 31st never rolls over a short month.
+
+            onMonthStep: (step) => setState(() {
+              _focusedDay =
+                  DateTime(_focusedDay.year, _focusedDay.month + step);
+            }),
             onToday: _goToToday,
           ),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: TableCalendar<Appointment>(
-                firstDay: DateTime.utc(2020, 1, 1),
-                lastDay: DateTime.utc(2030, 12, 31),
+                firstDay: DateTime.utc(MonthYearSelector.firstYear, 1, 1),
+                lastDay: DateTime.utc(MonthYearSelector.lastYear, 12, 31),
                 focusedDay: _focusedDay,
                 calendarFormat: _calendarFormat,
                 rowHeight: 38,

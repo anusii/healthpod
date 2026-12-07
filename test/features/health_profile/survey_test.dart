@@ -24,10 +24,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:healthpod/features/charts/tab.dart';
 import 'package:healthpod/features/health_profile/survey.dart';
-import 'package:healthpod/features/table/tab.dart';
-import 'package:healthpod/features/update/tab.dart';
 
 void main() {
   testWidgets('asks for each measurement, none of them required', (
@@ -66,23 +63,5 @@ void main() {
     // The shared form clears itself five seconds after a submission.
 
     await tester.pump(const Duration(seconds: 5));
-  });
-
-  test('sits between Appointments and Heart in every tab', () {
-    const expected = [
-      'Appointments',
-      'Profile',
-      'Heart',
-      'Medications',
-      'Vaccinations',
-      'Pathology',
-    ];
-
-    // The View, Add and Data tabs share a selected index, so they have to
-    // hold the same features in the same order.
-
-    for (final panels in [chartPanels, surveyPanels, tablePanels]) {
-      expect(panels.map((panel) => panel['title']).toList(), expected);
-    }
   });
 }
