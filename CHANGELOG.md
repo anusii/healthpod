@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Medical menu, View pages with Add and Data pop ups [2.0.1 20261208 gjw]
 + Appointments and Profile on Home, calendar month arrows [2.0.0 20261208 gjw]
 
 ## 1.2 Use without logging in, syncing to the Pod later

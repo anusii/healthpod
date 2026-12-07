@@ -1,8 +1,6 @@
-/// Chart tab including blood pressure and vaccination charts.
+/// Medical tab: each medical feature's View page, with Add and Data pop ups.
 ///
-// Time-stamp: <Friday 2025-02-21 17:02:01 +1100 Graham Williams>
-///
-/// Copyright (C) 2024-2025, Software Innovation Institute, ANU.
+/// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
 /// Licensed under the GNU General Public License, Version 3 (the "License").
 ///
@@ -21,42 +19,73 @@
 // You should have received a copy of the GNU General Public License along with
 // this program.  If not, see <https://opensource.org/license/gpl-3-0>.
 ///
-/// Authors: Kevin Wang
+/// Authors: Graham Williams
+
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:healthpod/features/bp/survey.dart';
 import 'package:healthpod/features/charts/bp_combined_visualisation.dart';
 import 'package:healthpod/features/charts/medication_visualisation.dart';
 import 'package:healthpod/features/charts/vaccination_visualisation.dart';
+import 'package:healthpod/features/medication/survey.dart';
+import 'package:healthpod/features/pathology/editor.dart';
+import 'package:healthpod/features/pathology/importer.dart';
 import 'package:healthpod/features/pathology/visualisation.dart';
+import 'package:healthpod/features/table/bp_editor/page.dart';
+import 'package:healthpod/features/table/medication_editor/page.dart';
+import 'package:healthpod/features/table/vaccination_editor/page.dart';
+import 'package:healthpod/features/vaccination/survey.dart';
 import 'package:healthpod/providers/tab_state.dart';
+import 'package:healthpod/widgets/feature_page.dart';
 
-// 20261208 gjw Appointments and Profile moved to the Home page.
+/// The medical features, in tab order. The selected feature is shared through
+/// [tabStateProvider] so the Files page opens the matching pod folder.
 
-final List<Map<String, dynamic>> chartPanels = [
-  {'title': 'Heart', 'widget': const BPCombinedVisualisation()},
-  {'title': 'Medications', 'widget': const MedicationVisualisation()},
-  {'title': 'Vaccinations', 'widget': const VaccinationVisualisation()},
-  {'title': 'Pathology', 'widget': const PathologyVisualisation()},
+final List<FeaturePage> medicalPanels = [
+  FeaturePage(
+    title: 'Heart',
+    view: const BPCombinedVisualisation(),
+    add: BPSurvey(),
+    data: const BPEditorPage(),
+  ),
+  FeaturePage(
+    title: 'Medications',
+    view: const MedicationVisualisation(),
+    add: MedicationSurvey(),
+    data: const MedicationEditorPage(),
+  ),
+  FeaturePage(
+    title: 'Vaccinations',
+    view: const VaccinationVisualisation(),
+    add: VaccinationSurvey(),
+    data: const VaccinationEditorPage(),
+  ),
+  const FeaturePage(
+    title: 'Pathology',
+    view: PathologyVisualisation(),
+    add: PathologySurvey(),
+    data: PathologyEditorPage(),
+  ),
 ];
 
-class ChartTab extends ConsumerStatefulWidget {
-  const ChartTab({super.key});
+class MedicalTab extends ConsumerStatefulWidget {
+  const MedicalTab({super.key});
 
   @override
-  ConsumerState<ChartTab> createState() => _ChartTabState();
+  ConsumerState<MedicalTab> createState() => _MedicalTabState();
 }
 
-class _ChartTabState extends ConsumerState<ChartTab>
+class _MedicalTabState extends ConsumerState<MedicalTab>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: chartPanels.length, vsync: this);
+    _tabController = TabController(length: medicalPanels.length, vsync: this);
   }
 
   @override
@@ -87,16 +116,12 @@ class _ChartTabState extends ConsumerState<ChartTab>
               ref.read(tabStateProvider.notifier).setSelectedIndex(index);
             }
           },
-          tabs: chartPanels.map((tab) {
-            return Tab(text: tab['title']);
-          }).toList(),
+          tabs: [for (final panel in medicalPanels) Tab(text: panel.title)],
         ),
         Expanded(
           child: TabBarView(
             controller: _tabController,
-            children: chartPanels.map((tab) {
-              return tab['widget'] as Widget;
-            }).toList(),
+            children: medicalPanels,
           ),
         ),
       ],

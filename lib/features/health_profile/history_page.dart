@@ -31,13 +31,13 @@ import 'package:healthpod/dialogs/confirm_delete.dart';
 import 'package:healthpod/features/health_profile/model.dart';
 import 'package:healthpod/features/health_profile/service.dart';
 import 'package:healthpod/features/health_profile/widgets/history_table.dart';
-import 'package:healthpod/features/home/widgets/section_tabs.dart';
 import 'package:healthpod/utils/show_delete_result.dart';
 import 'package:healthpod/widgets/data_page_header.dart';
+import 'package:healthpod/widgets/feature_popup_scope.dart';
 
 /// Every set of measurements recorded, most recent first.
 ///
-/// New measurements are entered from the **Add** tab, which the heading's
+/// New measurements are entered from the **Add** page, which the heading's
 /// button opens. Here they can be reviewed and a mistaken entry removed.
 
 class HealthProfileHistoryPage extends ConsumerStatefulWidget {
@@ -137,7 +137,7 @@ class _HealthProfileHistoryPageState
             recorded, most recent first.
 
             Each row is one entry, holding only the measurements entered at
-            that time. Record new measurements from the **Add** tab; delete a
+            that time. Record new measurements from the **Add** page; delete a
             row here if it was entered in error.
 
           ''',
@@ -156,7 +156,7 @@ class _HealthProfileHistoryPageState
           if (!_isLoading)
             AddRecordButton(
               label: 'Add New Health Profile',
-              onPressed: () => SectionTabs.openAdd(context),
+              onPressed: () => FeaturePopupScope.openAddFrom(context),
             ),
           MarkdownTooltip(
             message: '''

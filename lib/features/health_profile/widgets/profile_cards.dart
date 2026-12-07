@@ -156,7 +156,7 @@ class HealthProfileCards extends StatelessWidget {
         **${HealthProfileConstants.labels[field]}**
 
         Recorded in ${HealthProfileConstants.units[field]}, with the date you
-        entered it. Add a new measurement from the **Add** tab and the earlier
+        entered it. Add a new measurement from the **Add** page and the earlier
         ones are kept in your pod as history.
 
       ''',

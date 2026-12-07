@@ -479,7 +479,7 @@ class _PathologyVisualisationState
                             const SizedBox(height: 16),
                             MarkdownBody(
                               data: 'No pathology reports found.\n\n'
-                                  'Upload reports using the **Add** tab.',
+                                  'Upload reports using the **Add** button.',
                               styleSheet: MarkdownStyleSheet(
                                 p: const TextStyle(
                                   fontSize: 16,

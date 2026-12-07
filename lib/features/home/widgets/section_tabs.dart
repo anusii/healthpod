@@ -26,8 +26,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 /// Tabs over a list of titled pages, used by the Home page for its Overview,
-/// Appointments and Profile sections and, nested, for each feature's own
-/// View, Add and Data pages.
+/// Appointments and Profile sections.
 
 class SectionTabs extends StatelessWidget {
   /// The tab titles and the pages they show, in order.
@@ -35,21 +34,6 @@ class SectionTabs extends StatelessWidget {
   final List<(String, Widget)> panels;
 
   const SectionTabs({super.key, required this.panels});
-
-  /// Tabs for one feature: its View, Add and Data pages, in that order.
-
-  SectionTabs.feature({
-    super.key,
-    required Widget view,
-    required Widget add,
-    required Widget data,
-  }) : panels = [('View', view), ('Add', add), ('Data', data)];
-
-  /// Switches the feature tabs enclosing [context] to the feature's Add page,
-  /// such as from an "Add New ..." button on its Data page.
-
-  static void openAdd(BuildContext context) =>
-      DefaultTabController.of(context).animateTo(1);
 
   @override
   Widget build(BuildContext context) {

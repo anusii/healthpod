@@ -1,4 +1,4 @@
-/// Tests for the Home page's section tabs and the shared feature tabs.
+/// Tests for the section tabs, the Medical page and the menu positions.
 ///
 /// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
@@ -24,71 +24,51 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:healthpod/features/charts/tab.dart';
+import 'package:healthpod/features/home/widgets/menu_builder.dart';
 import 'package:healthpod/features/home/widgets/section_tabs.dart';
-import 'package:healthpod/features/table/tab.dart';
-import 'package:healthpod/features/update/tab.dart';
+import 'package:healthpod/features/medical/tab.dart';
 import 'package:healthpod/providers/tab_state.dart';
 
 void main() {
-  testWidgets('a feature shows View, Add and Data tabs', (tester) async {
+  testWidgets('each tab shows its page', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
-          body: SectionTabs.feature(
-            view: const Text('view page'),
-            add: const Text('add page'),
-            data: const Text('data page'),
+          body: SectionTabs(
+            panels: [
+              ('Overview', Text('overview page')),
+              ('Appointments', Text('appointments page')),
+            ],
           ),
         ),
       ),
     );
 
-    expect(find.widgetWithText(Tab, 'View'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Add'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Data'), findsOneWidget);
-    expect(find.text('view page'), findsOneWidget);
-  });
+    expect(find.text('overview page'), findsOneWidget);
 
-  testWidgets('openAdd switches from the Data page to the Add page', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SectionTabs.feature(
-            view: const Text('view page'),
-            add: const Text('add page'),
-            data: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => SectionTabs.openAdd(context),
-                child: const Text('Add New'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.widgetWithText(Tab, 'Data'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add New'));
+    await tester.tap(find.widgetWithText(Tab, 'Appointments'));
     await tester.pumpAndSettle();
 
-    expect(find.text('add page'), findsOneWidget);
-    expect(find.text('Add New'), findsNothing);
+    expect(find.text('appointments page'), findsOneWidget);
   });
 
-  test('View, Add and Data hold the same features in the same order', () {
+  test('Medical holds the features the shared tab index covers', () {
     const expected = ['Heart', 'Medications', 'Vaccinations', 'Pathology'];
 
-    // The View, Add and Data pages share a selected index, so they have to
-    // hold the same features in the same order. Appointments and Profile
-    // live on the Home page instead.
+    // The Medical feature tabs share their selected index with the Files
+    // page. Appointments and Profile live on the Home page instead.
 
-    for (final panels in [chartPanels, surveyPanels, tablePanels]) {
-      expect(panels.map((panel) => panel['title']).toList(), expected);
-    }
+    expect(medicalPanels.map((panel) => panel.title).toList(), expected);
     expect(TabState.maxTabs, expected.length);
+  });
+
+  test('menu positions name the Medical and Files pages', () {
+    final titles = HealthPodMenuBuilder.buildBasicHealthPodMenu()
+        .map((item) => item.title)
+        .toList();
+
+    expect(titles, ['Home', 'Medical', 'Files', 'Support']);
+    expect(titles[HealthPodMenuBuilder.medicalIndex], 'Medical');
+    expect(titles[HealthPodMenuBuilder.filesIndex], 'Files');
   });
 }

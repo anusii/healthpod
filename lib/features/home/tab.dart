@@ -32,11 +32,12 @@ import 'package:healthpod/features/health_profile/history_page.dart';
 import 'package:healthpod/features/health_profile/summary.dart';
 import 'package:healthpod/features/health_profile/survey.dart';
 import 'package:healthpod/features/home/widgets/section_tabs.dart';
+import 'package:healthpod/widgets/feature_page.dart';
 import 'package:healthpod/widgets/home_page.dart';
 
 /// The Home page. Appointments and the health profile are about the person
-/// rather than their measurements, so they live here, each with its own
-/// View, Add and Data tabs, beside the overview dashboard.
+/// rather than their measurements, so they live here beside the overview
+/// dashboard, each showing its View page with Add and Data pop ups.
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -48,7 +49,8 @@ class HomeTab extends StatelessWidget {
         ('Overview', HomePage(onNavigateToProfile: () {})),
         (
           'Appointments',
-          SectionTabs.feature(
+          FeaturePage(
+            title: 'Appointments',
             view: const DiaryTab(),
             add: AppointmentSurvey(),
             data: const AppointmentEditorPage(),
@@ -56,7 +58,8 @@ class HomeTab extends StatelessWidget {
         ),
         (
           'Profile',
-          SectionTabs.feature(
+          FeaturePage(
+            title: 'Profile',
             view: const HealthProfileSummary(),
             add: HealthProfileSurvey(),
             data: const HealthProfileHistoryPage(),

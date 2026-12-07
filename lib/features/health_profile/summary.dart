@@ -105,9 +105,9 @@ class _HealthProfileSummaryState extends State<HealthProfileSummary> {
             Your body measurements, each kept with the date
             you recorded it.
 
-            Weight, height, waist and hip are entered from the **Add** tab and
+            Weight, height, waist and hip are entered from the **Add** page and
             every entry is kept in your pod, so you can see how they have
-            changed under the **Data** tab. Your body mass index and waist to
+            changed under the **Data** page. Your body mass index and waist to
             hip ratio are calculated from the most recent of each.
 
           ''',

@@ -90,12 +90,18 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
     final menuIndex = prefs.getInt(_soliduiMenuIndexKey);
     final tabIndex = prefs.getInt(_prefsTabIndexKey);
     if (!mounted) return;
-    if (menuIndex != null && menuIndex >= 0) {
+
+    // 20261208 gjw Ignore an index saved before the menu shrank to four items,
+    // as solidui does, rather than select a page that no longer exists.
+
+    if (menuIndex != null &&
+        menuIndex >= 0 &&
+        menuIndex < HealthPodMenuBuilder.buildBasicHealthPodMenu().length) {
       setState(() => _selectedMenuIndex = menuIndex);
       ref.read(menuIndexProvider.notifier).setIndex(menuIndex);
       // Restoring a feature screen counts as a deliberate selection so the
       // feature tabs initialise correctly.
-      if (menuIndex == 1 || menuIndex == 2 || menuIndex == 3) {
+      if (menuIndex == HealthPodMenuBuilder.medicalIndex) {
         _hasUserSelectedFeatureTab = true;
       }
     }
@@ -155,13 +161,11 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
 
     _hasUserSelectedFeatureTab = true;
 
-    // Only set tabStateProvider selectedIndex to 0 when user clicks View,
-    // Entry, or Data AND the current selected index is -1 (initial state).
-    // This preserves tab synchronisation whilst ensuring proper initialisation.
+    // Only set tabStateProvider selectedIndex to 0 when user clicks Medical
+    // AND the current selected index is -1 (initial state). This preserves
+    // tab synchronisation whilst ensuring proper initialisation.
 
-    if (index == 1 || index == 2 || index == 3) {
-      // View, Entry, Data.
-
+    if (index == HealthPodMenuBuilder.medicalIndex) {
       final currentTabIndex = ref.read(tabStateProvider).selectedIndex;
       if (currentTabIndex == -1) {
         ref.read(tabStateProvider.notifier).setSelectedIndex(0);
@@ -220,18 +224,6 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
           (prefs) => prefs.setInt(_prefsTabIndexKey, next.selectedIndex),
         );
       }
-    });
-
-    // Follow sidebar page switches requested from within a page, such as the
-    // Data page's "Add New ..." buttons opening the Add page. Menu taps set the
-    // same index, so they match here and are ignored.
-    ref.listen<int>(menuIndexProvider, (previous, next) {
-      if (next == _selectedMenuIndex) return;
-      setSelectedMenuIndex(next);
-      _hasUserSelectedFeatureTab = true;
-      SharedPreferences.getInstance().then(
-        (prefs) => prefs.setInt(_soliduiMenuIndexKey, next),
-      );
     });
 
     return SolidScaffold(

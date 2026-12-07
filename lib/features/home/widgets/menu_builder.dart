@@ -26,17 +26,20 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:solidui/solidui.dart';
 
-import 'package:healthpod/features/charts/tab.dart';
 import 'package:healthpod/features/home/tab.dart';
 import 'package:healthpod/features/home/widgets/file_management_content.dart';
+import 'package:healthpod/features/medical/tab.dart';
 import 'package:healthpod/features/resources/tab.dart';
-import 'package:healthpod/features/table/tab.dart';
-import 'package:healthpod/features/update/tab.dart';
 
 /// Utility class for building HealthPod navigation menu items.
 
 class HealthPodMenuBuilder {
   const HealthPodMenuBuilder._();
+
+  /// Positions in the menu of the pages other code needs to recognise.
+
+  static const int medicalIndex = 1;
+  static const int filesIndex = 2;
 
   /// Builds the basic HealthPod menu items.
 
@@ -55,47 +58,21 @@ class HealthPodMenuBuilder {
           child: HomeTab(),
         ),
         const SolidMenuItem(
-          title: 'View',
-          icon: Icons.show_chart,
+          title: 'Medical',
+          icon: Icons.medical_services,
           tooltip: '''
 
-    **View**
+    **Medical**
 
-    Tap here to visualise your health data that is stored in your
-      pod. Your **blood pressure** observations will show trends over time and
-      other health metrics. Your **vaccinations** will be shown as a timeline.
-
-    ''',
-          child: ChartTab(),
-        ),
-        const SolidMenuItem(
-          title: 'Add',
-          icon: Icons.assignment,
-          tooltip: '''
-
-    **Add**
-
-    Tap here to directly enter new data. This could be new observations
-    of your **Blood Pressure** (systolic, diastolic, heart rate) or a new
-    **Vaccination**. To upload new data from a *CSV* file vist the **Files**
-    tab.
+    Tap here for your **Heart**, **Medications**, **Vaccinations** and
+    **Pathology** records. Each has a **View** tab to visualise your data,
+    for example blood pressure trends or a vaccination timeline, an **Add**
+    tab to enter new data, and a **Data** tab to view, modify or remove what
+    is saved in your pod. To upload data from a *CSV* file visit the
+    **Files** tab.
 
     ''',
-          child: SurveyTab(),
-        ),
-        const SolidMenuItem(
-          title: 'Data',
-          icon: Icons.table_chart,
-          tooltip: '''
-
-    **Data**
-
-    Tap here to view, modify, add, or remove your saved health data
-      through a tabular form. All of your health data from your pod is
-      accessible here.
-
-    ''',
-          child: TableTab(),
+          child: MedicalTab(),
         ),
         const SolidMenuItem(
           title: 'Files',

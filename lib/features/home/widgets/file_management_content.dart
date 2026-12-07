@@ -33,6 +33,7 @@ import 'package:healthpod/features/file/service/providers/file_service_provider.
 import 'package:healthpod/features/home/widgets/handlers/file_content_handler.dart';
 import 'package:healthpod/features/home/widgets/handlers/file_operation_handler.dart';
 import 'package:healthpod/features/home/widgets/handlers/upload_callback_handler.dart';
+import 'package:healthpod/features/home/widgets/menu_builder.dart';
 import 'package:healthpod/features/home/widgets/navigation/tab_coordinator.dart';
 import 'package:healthpod/providers/tab_state.dart';
 
@@ -132,8 +133,7 @@ class _FileManagementContentState extends ConsumerState<FileManagementContent> {
     );
 
     final menuIndex = ref.watch(menuIndexProvider);
-    const filesPageIndex = 4;
-    final isFilesActive = (menuIndex == filesPageIndex);
+    final isFilesActive = (menuIndex == HealthPodMenuBuilder.filesIndex);
 
     // When RETURNING to Files (was here before, left, now back), clear the
     // manual-navigation flag so that tab-based folder coordination re-engages.
