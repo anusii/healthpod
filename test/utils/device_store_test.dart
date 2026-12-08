@@ -64,4 +64,16 @@ void main() {
 
     expect(await DeviceStore.readAll('blood_pressure'), isEmpty);
   });
+
+  test('lists the features holding records', () async {
+    expect(await DeviceStore.features(), isEmpty);
+
+    await DeviceStore.write('activity', 'a.json.enc.ttl', '{}');
+    await DeviceStore.write('diary', 'b.json.enc.ttl', '{}');
+
+    expect(
+      await DeviceStore.features(),
+      unorderedEquals(['activity', 'diary']),
+    );
+  });
 }

@@ -1,4 +1,4 @@
-/// Handle survey submissions with options to save locally and/or to POD.
+/// Handle survey submissions, saving to the Pod or else to this device.
 ///
 // Time-stamp: <Wednesday 2025-02-12 15:50:35 +1100 Graham Williams>
 ///
@@ -25,144 +25,48 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:solidui/solidui.dart' show showPositiveSnackBar;
 
-import 'package:healthpod/utils/fetch_key_saved_status.dart';
+import 'package:healthpod/dialogs/alert.dart';
+import 'package:healthpod/utils/save_response.dart';
 
-/// A reusable function to handle survey submissions with options to save locally and/or to POD.
+/// Saves a survey's [responses] into the [podPath] folder, as files named
+/// from [filePrefix], and confirms it, naming the [record] saved, such as
+/// "Activity".
 ///
-/// Parameters:
-/// - context: BuildContext for showing dialogs and navigation
-/// - responses: Map of survey responses
-/// - saveLocally: Function to handle local saving
-/// - saveToPod: Function to handle POD saving
-/// - title: Custom title for the save dialog (optional)
-/// - navigateBack: Boolean to determine if the screen should navigate back after saving (optional)
+/// 20261208 gjw Saved straight away, with no dialog asking where: to the Pod
+/// when logged in, and otherwise to this device until the next login moves it
+/// to the Pod, as blood pressure readings already were.
 
 Future<void> handleSurveySubmit({
   required BuildContext context,
   required Map<String, dynamic> responses,
-  required Future<void> Function(BuildContext, Map<String, dynamic>)
-      saveLocally,
-  required Future<void> Function(BuildContext, Map<String, dynamic>) saveToPod,
-  String title = 'Save Survey Results',
-  bool navigateBack = false,
+  required String podPath,
+  required String filePrefix,
+  required String record,
 }) async {
-  if (!context.mounted) return;
-
-  final isKeySaved = await fetchKeySavedStatus(context);
-
-  if (!context.mounted) return;
-
-  final saveChoice = await showDialog<String>(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Choose how to save your results:'),
-            if (!isKeySaved) ...[
-              const SizedBox(height: 12),
-              const Text(
-                'Note: POD saving requires setting up your security key first.',
-                style: TextStyle(color: Colors.orange, fontSize: 12),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop('local'),
-            child: const Text('Save Locally'),
-          ),
-          TextButton(
-            onPressed:
-                isKeySaved ? () => Navigator.of(context).pop('pod') : null,
-            child: Text(
-              'Save to POD',
-              style: TextStyle(color: isKeySaved ? null : Colors.grey),
-            ),
-          ),
-          TextButton(
-            onPressed:
-                isKeySaved ? () => Navigator.of(context).pop('both') : null,
-            child: Text(
-              'Save Both Places',
-              style: TextStyle(color: isKeySaved ? null : Colors.grey),
-            ),
-          ),
-          const SizedBox(width: 8),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop('cancel'),
-            child: const Text('Cancel', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      );
-    },
-  );
-
-  if (saveChoice == null || saveChoice == 'cancel') return;
-
-  if (!context.mounted) return;
-
+  final bool toPod;
   try {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Saving survey results...'),
-        duration: Duration(seconds: 2),
-      ),
+    toPod = await saveResponse(
+      context: context,
+      responses: responses,
+      podPath: podPath,
+      filePrefix: filePrefix,
     );
-
-    if (saveChoice == 'local' || saveChoice == 'both') {
-      await saveLocally(context, responses);
-    }
-
-    if (!context.mounted) return;
-
-    if (saveChoice == 'pod' || saveChoice == 'both') {
-      try {
-        await saveToPod(context, responses);
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to save to POD: $e'),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 5),
-            ),
-          );
-        }
-        return;
-      }
-    }
-
-    if (!context.mounted) return;
-
-    String message = 'Survey submitted and saved successfully!';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 3),
-      ),
-    );
-
-    if (navigateBack) {
-      await Future.delayed(const Duration(seconds: 1));
-      if (!context.mounted) return;
-      Navigator.of(context).pop();
-    }
   } catch (e) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Error saving survey: ${e.toString()}'),
-        backgroundColor: Colors.red,
-        duration: const Duration(seconds: 5),
-      ),
-    );
+    if (context.mounted) {
+      await alert(context, 'The $record was not saved: $e', 'Save Failed');
+    }
+    return;
   }
+
+  if (!context.mounted) return;
+
+  showPositiveSnackBar(
+    context,
+    toPod
+        ? '$record saved to your Pod.'
+        : '$record saved on this device. It moves to your Pod when you next '
+            'log in.',
+  );
 }

@@ -50,18 +50,28 @@ class Activity {
 
   final String? sourceFile;
 
+  /// Whether the activity is kept on this device, saved while not logged in,
+  /// rather than in the Pod.
+
+  final bool isLocal;
+
   const Activity({
     required this.date,
     required this.title,
     this.location = '',
     this.notes = '',
     this.sourceFile,
+    this.isLocal = false,
   });
 
   /// Builds an activity from the JSON saved by the survey, which nests the
   /// fields under `responses`. Throws when the date is missing or invalid.
 
-  factory Activity.fromJson(Map<String, dynamic> json, {String? sourceFile}) {
+  factory Activity.fromJson(
+    Map<String, dynamic> json, {
+    String? sourceFile,
+    bool isLocal = false,
+  }) {
     final data = (json['responses'] ?? json) as Map<String, dynamic>;
     return Activity(
       date: DateTime.parse(data[ActivitySurveyConstants.fieldDate].toString()),
@@ -69,6 +79,7 @@ class Activity {
       location: data[ActivitySurveyConstants.fieldLocation]?.toString() ?? '',
       notes: data[ActivitySurveyConstants.fieldNotes]?.toString() ?? '',
       sourceFile: sourceFile,
+      isLocal: isLocal,
     );
   }
 

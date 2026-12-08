@@ -34,9 +34,9 @@ import 'package:path_provider/path_provider.dart';
 /// private support directory, using the same file names as on the Pod.
 ///
 /// Records here are plain JSON: there is no security key until the user logs
-/// in. Sync To Pod on the Data page moves them to the Pod, encrypted, and
-/// removes them from here. The web has no such directory, so there the store
-/// is always empty and saving needs a login.
+/// in. Logging in moves them to the Pod, encrypted, and removes them from
+/// here, as does Sync To Pod on the Data page. The web has no such directory,
+/// so there the store is always empty and saving needs a login.
 
 class DeviceStore {
   DeviceStore._();
@@ -46,11 +46,30 @@ class DeviceStore {
   @visibleForTesting
   static Directory? baseOverride;
 
+  /// The directory holding every feature's records.
+
+  static Future<Directory> _root() async {
+    final base = baseOverride ?? await getApplicationSupportDirectory();
+    return Directory(p.join(base.path, 'healthpod', 'data'));
+  }
+
   /// The directory holding [feature]'s records.
 
-  static Future<Directory> _dir(String feature) async {
-    final base = baseOverride ?? await getApplicationSupportDirectory();
-    return Directory(p.join(base.path, 'healthpod', 'data', feature));
+  static Future<Directory> _dir(String feature) async =>
+      Directory(p.join((await _root()).path, feature));
+
+  /// The features that have a folder on this device.
+
+  static Future<List<String>> features() async {
+    if (kIsWeb) return [];
+
+    final root = await _root();
+    if (!await root.exists()) return [];
+
+    return [
+      await for (final entity in root.list())
+        if (entity is Directory) p.basename(entity.path),
+    ];
   }
 
   /// The contents of every record held for [feature], keyed by file name.

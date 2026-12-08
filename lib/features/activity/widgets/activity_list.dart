@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
 import 'package:healthpod/features/activity/widgets/activity_details_dialog.dart';
+import 'package:healthpod/widgets/on_device_marker.dart';
 
 /// The list below the calendar, as for appointments. Shows a busy indicator
 /// while [loading]; then, when a [selectedDay] is set, that day's activities,
@@ -116,6 +117,8 @@ class ActivityList extends StatelessWidget {
                         vertical: 4,
                       ),
                       child: ListTile(
+                        leading:
+                            activity.isLocal ? const OnDeviceMarker() : null,
                         title: Text(activity.title),
                         subtitle: Text(
                           activity.location.isEmpty

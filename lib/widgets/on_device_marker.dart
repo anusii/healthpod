@@ -39,7 +39,8 @@ class OnDeviceMarker extends StatelessWidget {
 **On This Device**
 
 This record was saved while you were not logged in, so it is kept on this
-device and is not yet in your Pod. Log in and use Sync To Pod to move it.
+device and is not yet in your Pod. It is moved there when you next log in,
+or use Sync To Pod once logged in.
 
 ''',
       child: Icon(

@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Save without asking where, moving device saves to Pod [2.0.3 20261208 gjw]
 + Activity diary on Home: when, what, where and notes [2.0.2 20261208 gjw]
 + Medical menu, View pages with Add and Data pop ups [2.0.1 20261208 gjw]
 + Appointments and Profile on Home, calendar month arrows [2.0.0 20261208 gjw]

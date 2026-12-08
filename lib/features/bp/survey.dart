@@ -83,8 +83,8 @@ class BPSurvey extends StatelessWidget {
     showPositiveSnackBar(
       context,
       onDevice
-          ? 'Reading saved on this device. Log in and use Sync To Pod '
-              'under Data to move it to your Pod.'
+          ? 'Reading saved on this device. It moves to your Pod when you '
+              'next log in.'
           : 'Reading saved to your Pod.',
     );
   }

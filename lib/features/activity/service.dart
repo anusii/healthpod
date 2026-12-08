@@ -30,21 +30,57 @@ import 'package:solidpod/solidpod.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
 import 'package:healthpod/utils/delete_pod_file_with_fallback.dart';
+import 'package:healthpod/utils/device_store.dart';
 import 'package:healthpod/utils/get_feature_path.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
+import 'package:healthpod/utils/is_logged_in.dart';
+import 'package:healthpod/utils/save_response.dart';
 
 /// Loads, saves and deletes activities, each an encrypted JSON file in the
-/// `activity` folder of the POD, as the diary service does for appointments.
+/// `activity` folder of the POD, as the diary service does for appointments,
+/// or a plain one on this device when saved while not logged in.
 
 class ActivityService {
   /// The POD folder and filename prefix for activities.
 
   static const String feature = 'activity';
 
-  /// Load all activities, newest first. A missing folder or unreadable file
-  /// is skipped rather than failing the whole load.
+  /// Load all activities, newest first: those in the Pod when logged in and
+  /// those kept on this device. A missing folder or unreadable file is
+  /// skipped rather than failing the whole load.
 
   static Future<List<Activity>> loadActivities() async {
+    final activities = [
+      ...await _loadFromDevice(),
+      if (await isLoggedIn()) ...await _loadFromPod(),
+    ];
+    activities.sort((a, b) => b.date.compareTo(a.date));
+    return activities;
+  }
+
+  /// Load the activities kept on this device.
+
+  static Future<List<Activity>> _loadFromDevice() async {
+    final activities = <Activity>[];
+    final records = await DeviceStore.readAll(feature);
+    for (final MapEntry(key: file, value: content) in records.entries) {
+      try {
+        activities.add(
+          Activity.fromJson(
+            jsonDecode(content),
+            sourceFile: file,
+            isLocal: true,
+          ),
+        );
+      } catch (e) {
+        debugPrint('Error reading device activity file $file: $e');
+      }
+    }
+    return activities;
+  }
+
+  /// Load the activities in the POD.
+
+  static Future<List<Activity>> _loadFromPod() async {
     final activities = <Activity>[];
     try {
       final dirUrl = await getDirUrl(getFeaturePath(feature));
@@ -63,18 +99,18 @@ class ActivityService {
     } catch (e) {
       debugPrint('Error loading activities: $e');
     }
-    activities.sort((a, b) => b.date.compareTo(a.date));
     return activities;
   }
 
-  /// Save an activity to the POD. Returns true if successful.
+  /// Save an activity, to the POD when logged in and otherwise on this
+  /// device. Returns true if successful.
 
   static Future<bool> saveActivity(
     BuildContext context,
     Activity activity,
   ) async {
     try {
-      await saveResponseToPod(
+      await saveResponse(
         context: context,
         responses: activity.toJson(),
         podPath: feature,
@@ -87,11 +123,14 @@ class ActivityService {
     }
   }
 
-  /// Delete the file an activity was loaded from. Returns true if it is gone.
+  /// Delete the file an activity was loaded from, in the POD or on this
+  /// device. Returns true if it is gone.
 
   static Future<bool> deleteActivity(Activity activity) async {
     final file = activity.sourceFile;
     if (file == null) return false;
-    return deletePodFile(feature, file);
+    if (!activity.isLocal) return deletePodFile(feature, file);
+    await DeviceStore.delete(feature, file);
+    return true;
   }
 }

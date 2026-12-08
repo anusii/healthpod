@@ -29,8 +29,6 @@ import 'package:healthpod/constants/health_profile.dart';
 import 'package:healthpod/features/survey/form.dart';
 import 'package:healthpod/features/survey/question.dart';
 import 'package:healthpod/utils/handle_submit.dart';
-import 'package:healthpod/utils/save_response_locally.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
 
 /// A page for recording weight, height, waist and hip measurements.
 ///
@@ -52,34 +50,6 @@ class HealthProfileSurvey extends StatelessWidget {
   Map<String, dynamic> _measured(Map<String, dynamic> responses) =>
       Map<String, dynamic>.from(responses)
         ..removeWhere((_, value) => value == null);
-
-  /// Saves the measurements to a local file.
-
-  Future<void> _saveResponsesLocally(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseLocally(
-      context: context,
-      responses: _measured(responses),
-      filePrefix: HealthProfileConstants.folder,
-      dialogTitle: 'Save Health Profile',
-    );
-  }
-
-  /// Saves the measurements directly to POD.
-
-  Future<void> _saveResponsesToPod(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseToPod(
-      context: context,
-      responses: _measured(responses),
-      podPath: HealthProfileConstants.folder,
-      filePrefix: HealthProfileConstants.folder,
-    );
-  }
 
   /// Handles the submission of the measurements.
 
@@ -113,11 +83,10 @@ class HealthProfileSurvey extends StatelessWidget {
 
     await handleSurveySubmit(
       context: context,
-      responses: responses,
-      saveLocally: _saveResponsesLocally,
-      saveToPod: _saveResponsesToPod,
-      title: 'Save Health Profile',
-      navigateBack: false,
+      responses: _measured(responses),
+      podPath: HealthProfileConstants.folder,
+      filePrefix: HealthProfileConstants.folder,
+      record: 'Health profile',
     );
   }
 

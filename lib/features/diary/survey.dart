@@ -30,8 +30,6 @@ import 'package:healthpod/constants/appointment_survey.dart';
 import 'package:healthpod/features/survey/form.dart';
 import 'package:healthpod/features/survey/question.dart';
 import 'package:healthpod/utils/handle_submit.dart';
-import 'package:healthpod/utils/save_response_locally.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
 
 /// A page for collecting appointment survey data.
 
@@ -45,34 +43,6 @@ class AppointmentSurvey extends StatelessWidget {
   AppointmentSurvey({super.key})
       : questions = AppointmentSurveyConstants.questions;
 
-  /// Saves the survey responses to a local file.
-
-  Future<void> _saveResponsesLocally(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseLocally(
-      context: context,
-      responses: responses,
-      filePrefix: 'appointment',
-      dialogTitle: 'Save Appointment',
-    );
-  }
-
-  /// Saves the survey responses directly to POD.
-
-  Future<void> _saveResponsesToPod(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseToPod(
-      context: context,
-      responses: responses,
-      podPath: 'diary',
-      filePrefix: 'appointment',
-    );
-  }
-
   /// Handles the submission of the survey.
 
   Future<void> _handleSubmit(
@@ -82,10 +52,9 @@ class AppointmentSurvey extends StatelessWidget {
     await handleSurveySubmit(
       context: context,
       responses: responses,
-      saveLocally: _saveResponsesLocally,
-      saveToPod: _saveResponsesToPod,
-      title: 'Save Appointment',
-      navigateBack: false,
+      podPath: 'diary',
+      filePrefix: 'appointment',
+      record: 'Appointment',
     );
   }
 

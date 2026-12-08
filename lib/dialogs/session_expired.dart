@@ -61,9 +61,8 @@ Future<void> noteExpiredSession(BuildContext context) async {
         constraints: const BoxConstraints(maxWidth: 480),
         child: const Text(
           'You were previously logged in to your Pod, but are not logged in '
-          'now. Blood pressure readings you add will be saved on this device '
-          'until you log in again, and can then be copied to your Pod with '
-          'Sync To Pod under Data.\n\n'
+          'now. Records you add will be saved on this device until you log '
+          'in again, when they are moved to your Pod.\n\n'
           'Log in again from the profile menu to reconnect to your Pod.',
         ),
       ),

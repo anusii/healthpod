@@ -1,7 +1,7 @@
 name: healthpod
 description: "Private and Secure Storage of Health data in your Solid Pod."
 publish_to: "none"
-version: 2.0.2+32
+version: 2.0.3+33
 
 environment:
   sdk: ">=3.2.3 <4.0.0"

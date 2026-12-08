@@ -31,8 +31,6 @@ import 'package:healthpod/constants/medication_survey.dart';
 import 'package:healthpod/features/survey/form.dart';
 import 'package:healthpod/features/survey/question.dart';
 import 'package:healthpod/utils/handle_submit.dart';
-import 'package:healthpod/utils/save_response_locally.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
 
 /// A page for collecting medication survey data.
 
@@ -46,34 +44,6 @@ class MedicationSurvey extends StatelessWidget {
   MedicationSurvey({super.key})
       : questions = MedicationSurveyConstants.questions;
 
-  /// Saves the survey responses to a local file.
-
-  Future<void> _saveResponsesLocally(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseLocally(
-      context: context,
-      responses: responses,
-      filePrefix: 'medication',
-      dialogTitle: 'Save Medication Record',
-    );
-  }
-
-  /// Saves the survey responses directly to POD.
-
-  Future<void> _saveResponsesToPod(
-    BuildContext context,
-    Map<String, dynamic> responses,
-  ) async {
-    await saveResponseToPod(
-      context: context,
-      responses: responses,
-      podPath: 'medication', // Use relative path to match reading operations
-      filePrefix: 'medication',
-    );
-  }
-
   /// Handles the submission of the survey.
 
   Future<void> _handleSubmit(
@@ -83,10 +53,9 @@ class MedicationSurvey extends StatelessWidget {
     await handleSurveySubmit(
       context: context,
       responses: responses,
-      saveLocally: _saveResponsesLocally,
-      saveToPod: _saveResponsesToPod,
-      title: 'Save Medication Record',
-      navigateBack: false,
+      podPath: 'medication',
+      filePrefix: 'medication',
+      record: 'Medication',
     );
   }
 

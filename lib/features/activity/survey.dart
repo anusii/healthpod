@@ -29,11 +29,8 @@ import 'package:healthpod/constants/activity_survey.dart';
 import 'package:healthpod/features/activity/service.dart';
 import 'package:healthpod/features/survey/form.dart';
 import 'package:healthpod/utils/handle_submit.dart';
-import 'package:healthpod/utils/save_response_locally.dart';
-import 'package:healthpod/utils/save_response_pod.dart';
 
-/// A page for collecting an activity, saved locally or to the POD, as the
-/// appointment survey does.
+/// A page for collecting an activity, saved as the appointment survey does.
 
 class ActivitySurvey extends StatelessWidget {
   const ActivitySurvey({super.key});
@@ -47,20 +44,9 @@ class ActivitySurvey extends StatelessWidget {
     await handleSurveySubmit(
       context: context,
       responses: responses,
-      saveLocally: (context, responses) => saveResponseLocally(
-        context: context,
-        responses: responses,
-        filePrefix: ActivityService.feature,
-        dialogTitle: 'Save Activity',
-      ),
-      saveToPod: (context, responses) => saveResponseToPod(
-        context: context,
-        responses: responses,
-        podPath: ActivityService.feature,
-        filePrefix: ActivityService.feature,
-      ),
-      title: 'Save Activity',
-      navigateBack: false,
+      podPath: ActivityService.feature,
+      filePrefix: ActivityService.feature,
+      record: 'Activity',
     );
   }
 
