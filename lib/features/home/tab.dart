@@ -1,4 +1,5 @@
-/// Home tab: the overview dashboard, appointments and health profile.
+/// Home tab: the overview dashboard, appointments, activities and health
+/// profile.
 ///
 /// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
@@ -25,6 +26,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:healthpod/features/activity/editor_page.dart';
+import 'package:healthpod/features/activity/survey.dart';
+import 'package:healthpod/features/activity/tab.dart';
 import 'package:healthpod/features/diary/editor_page.dart';
 import 'package:healthpod/features/diary/survey.dart';
 import 'package:healthpod/features/diary/tab.dart';
@@ -35,9 +39,9 @@ import 'package:healthpod/features/home/widgets/section_tabs.dart';
 import 'package:healthpod/widgets/feature_page.dart';
 import 'package:healthpod/widgets/home_page.dart';
 
-/// The Home page. Appointments and the health profile are about the person
-/// rather than their measurements, so they live here beside the overview
-/// dashboard, each showing its View page with Add and Data pop ups.
+/// The Home page. Appointments, activities and the health profile are about
+/// the person rather than their measurements, so they live here beside the
+/// overview dashboard, each showing its View page with Add and Data pop ups.
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -54,6 +58,15 @@ class HomeTab extends StatelessWidget {
             view: const DiaryTab(),
             add: AppointmentSurvey(),
             data: const AppointmentEditorPage(),
+          ),
+        ),
+        const (
+          'Activity',
+          FeaturePage(
+            title: 'Activity',
+            view: ActivityTab(),
+            add: ActivitySurvey(),
+            data: ActivityEditorPage(),
           ),
         ),
         (

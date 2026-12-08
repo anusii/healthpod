@@ -35,8 +35,8 @@ import 'package:healthpod/utils/initialise_profile_data.dart';
 ///
 /// This function checks for the existence of essential feature folders and creates
 /// them if they don't exist. Currently handles 'profile', 'health_profile',
-/// 'blood_pressure', 'pathology', 'vaccination', 'medication', 'diary', and
-/// 'health_plan' folders.
+/// 'blood_pressure', 'pathology', 'vaccination', 'medication', 'diary',
+/// 'activity', and 'health_plan' folders.
 /// Returns a [Future<void>] that completes when all folders are verified/created.
 ///
 /// Parameters:
@@ -62,6 +62,7 @@ Future<void> initialiseFeatureFolders({
       'vaccination',
       'medication',
       'diary',
+      'activity',
       'health_plan',
     ];
 

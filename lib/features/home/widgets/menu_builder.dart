@@ -52,7 +52,8 @@ class HealthPodMenuBuilder {
     **Home**
 
     Tap here to view your HealthPod overview and dashboard, and to view,
-    add and manage your **Appointments** and your health **Profile**.
+    add and manage your **Appointments**, your **Activity** diary and your
+    health **Profile**.
 
     ''',
           child: HomeTab(),

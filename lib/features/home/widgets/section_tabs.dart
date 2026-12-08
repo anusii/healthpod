@@ -26,7 +26,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 /// Tabs over a list of titled pages, used by the Home page for its Overview,
-/// Appointments and Profile sections.
+/// Appointments, Activity and Profile sections.
 
 class SectionTabs extends StatelessWidget {
   /// The tab titles and the pages they show, in order.
