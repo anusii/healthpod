@@ -23,13 +23,14 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:solidui/solidui.dart';
 
+import 'package:healthpod/dialogs/session_expired.dart';
 import 'package:healthpod/utils/fetch_web_id.dart';
 import 'package:healthpod/utils/initialise_feature_folders.dart';
 import 'package:healthpod/utils/is_logged_in.dart';
+import 'package:healthpod/utils/sync_device_records.dart';
 
 /// Utility class for managing HealthPod home screen state and initialisation.
 
@@ -47,6 +48,13 @@ class HomeStateManager {
 
     final footerData = await initialiseFooterData(context);
     onStateUpdate(footerData.webId, footerData.isKeySaved);
+
+    // 20261128 gjw Someone who has logged in before but whose session has
+    // since lapsed is told that new readings now stay on this device.
+
+    if (footerData.webId == null && context.mounted) {
+      await noteExpiredSession(context);
+    }
 
     // Then initialise feature folders if user is logged in.
     // webId will only be non-null if the user is actively logged in
@@ -71,6 +79,18 @@ class HomeStateManager {
           onComplete: () {
             // Feature folders initialised
           },
+        );
+      }
+
+      // 20261208 gjw Records saved on this device while not logged in move to
+      // the Pod now that its folders are known to exist.
+
+      final moved = await syncDeviceRecordsToPod();
+      if (moved > 0 && context.mounted) {
+        showPositiveSnackBar(
+          context,
+          'Moved $moved ${moved == 1 ? 'record' : 'records'} saved on this '
+          'device to your Pod.',
         );
       }
     }

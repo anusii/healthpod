@@ -23,7 +23,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/health_data_type.dart';
 import 'package:healthpod/features/survey/question.dart';
@@ -130,12 +130,19 @@ class HealthSurveyFormController {
   /// Validates and submits the form.
   ///
   /// If the form is valid, responses are saved and passed to the `onSubmit` callback.
+  /// Returns whether the form was valid and so submitted.
 
-  void submitForm() {
-    if (formKey.currentState!.validate()) {
-      formKey.currentState!.save();
-      onSubmit(responses);
-    }
+  bool submitForm() {
+    if (!formKey.currentState!.validate()) return false;
+
+    formKey.currentState!.save();
+
+    // 20261128 gjw Hand over a copy. The form resets 5s after Submit, and
+    // the save dialog can still be open then, so passing [responses] itself
+    // let reset() empty it and an observation was saved with no values.
+
+    onSubmit(Map.of(responses));
+    return true;
   }
 
   /// Updates the user's response for a given field name.

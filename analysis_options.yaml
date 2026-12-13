@@ -28,6 +28,9 @@ analyzer:
   exclude:
     - ignore/**
     - ignore/
+    # 20261129 gjw Archived tests, not run, whose webview helpers need
+    # flutter_inappwebview, which no longer builds under AGP 9.
+    - integration_test_archive/**
     - lib/features/bp/analyser/grpc/**
     - build/**
     - android/**

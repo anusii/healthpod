@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:fl_chart/fl_chart.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Y axis labels for the blood pressure chart, drawn outside the scroll view.
 ///
@@ -35,11 +34,22 @@ import 'package:fl_chart/fl_chart.dart';
 /// reserved for the date labels, so its ticks line up with the plot's grid.
 
 class BPChartYAxis extends StatelessWidget {
-  const BPChartYAxis({super.key, required this.builder});
+  const BPChartYAxis({
+    super.key,
+    required this.builder,
+    this.bottom = minY,
+    this.top = maxY,
+    this.step = interval,
+  });
 
   /// Builds a label for a pressure value, shared with the plot's styling.
 
   final Widget Function(double value, ThemeData theme) builder;
+
+  /// The range and label spacing of this axis, the blood pressure scale
+  /// unless given. The heart rate chart passes its own.
+
+  final double bottom, top, step;
 
   /// Minimum expected diastolic pressure.
 
@@ -81,7 +91,7 @@ class BPChartYAxis extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: interval,
+                interval: step,
                 reservedSize: labelWidth,
                 getTitlesWidget: (value, meta) => builder(value, theme),
               ),
@@ -106,8 +116,8 @@ class BPChartYAxis extends StatelessWidget {
           ),
           minX: 0,
           maxX: 1,
-          minY: minY,
-          maxY: maxY,
+          minY: bottom,
+          maxY: top,
           lineBarsData: const [],
         ),
       ),

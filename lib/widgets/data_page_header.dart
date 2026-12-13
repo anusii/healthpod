@@ -23,7 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small pill-shaped badge showing how many records a tab holds, such as
 /// "1 observation" or "5 observations".
@@ -116,7 +117,16 @@ class AddRecordButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         child: isNarrowScreen
-            ? Tooltip(message: label, child: const Icon(Icons.add_circle))
+            ? MarkdownTooltip(
+                message: '''
+
+**$label**
+
+Start a new record at the top of the list, ready to fill in and save.
+
+''',
+                child: const Icon(Icons.add_circle),
+              )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

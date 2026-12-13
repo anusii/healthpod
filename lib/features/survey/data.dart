@@ -25,13 +25,17 @@
 
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:solidpod/solidpod.dart';
 
+import 'package:healthpod/constants/blood_pressure_survey.dart';
 import 'package:healthpod/constants/paths.dart';
+import 'package:healthpod/features/bp/bad_readings.dart';
+import 'package:healthpod/utils/device_store.dart';
+import 'package:healthpod/utils/is_logged_in.dart';
 
 /// Survey data widget.
 ///
@@ -53,15 +57,40 @@ class SurveyData {
     BuildContext context,
   ) async {
     List<Map<String, dynamic>> allData = [];
+    final unreadable = <String>[];
 
     // Fetch POD data.
 
-    if (context.mounted) {
-      final podData = await fetchPodSurveyData();
+    if (context.mounted && await isLoggedIn()) {
+      final podData = await fetchPodSurveyData(unreadable);
       allData.addAll(podData);
     }
 
+    // 20261128 gjw Readings saved on this device while not logged in are
+    // shown alongside those in the Pod until they are synced.
+
+    allData.addAll(await fetchDeviceSurveyData());
+
+    // 20261128 gjw Offer to delete files without a reading. Not awaited, so
+    // the chart shows behind the dialog rather than waiting on the answer.
+
+    if (unreadable.isNotEmpty && context.mounted) {
+      unawaited(offerToRemoveBadReadings(context, unreadable));
+    }
+
     return sortAndDeduplicate(allData);
+  }
+
+  /// Whether [entry] holds a positive systolic and diastolic reading, as a
+  /// number or a numeric string.
+
+  static bool hasReading(Map<String, dynamic> entry) {
+    final responses = entry['responses'];
+    if (responses is! Map) return false;
+    return [
+      HealthSurveyConstants.fieldSystolic,
+      HealthSurveyConstants.fieldDiastolic,
+    ].every((field) => (num.tryParse('${responses[field]}'.trim()) ?? 0) > 0);
   }
 
   /// Sorts entries by timestamp and drops entries sharing a timestamp.
@@ -89,9 +118,33 @@ class SurveyData {
     return entries;
   }
 
-  /// Fetches survey data from POD storage.
+  /// Fetches the readings kept on this device, leaving out any file that is
+  /// not JSON holding a reading.
 
-  static Future<List<Map<String, dynamic>>> fetchPodSurveyData() async {
+  static Future<List<Map<String, dynamic>>> fetchDeviceSurveyData() async {
+    final records = await DeviceStore.readAll('blood_pressure');
+    final data = <Map<String, dynamic>>[];
+
+    for (final MapEntry(key: file, value: content) in records.entries) {
+      try {
+        final entry = json.decode(content);
+        if (entry is Map<String, dynamic> && hasReading(entry)) data.add(entry);
+      } catch (e) {
+        debugPrint('Error parsing device file $file: $e');
+      }
+    }
+
+    return data;
+  }
+
+  /// Fetches survey data from POD storage.
+  ///
+  /// A file that is not JSON holding a reading is left out and its name added
+  /// to [unreadable].
+
+  static Future<List<Map<String, dynamic>>> fetchPodSurveyData(
+    List<String> unreadable,
+  ) async {
     List<Map<String, dynamic>> podData = [];
     try {
       // Get the directory URL for the bp folder.
@@ -140,8 +193,17 @@ class SurveyData {
 
             // The result is the JSON string directly.
             final data = json.decode(result.toString());
-            podData.add(data);
+
+            // 20261128 gjw Leave out a record without a reading. It used to
+            // be plotted as 0/0, dragging the chart and the minimum to zero.
+
+            if (data is Map<String, dynamic> && hasReading(data)) {
+              podData.add(data);
+            } else {
+              unreadable.add(fileName);
+            }
           } catch (e) {
+            unreadable.add(fileName);
             debugPrint('Error parsing file $fileName: $e');
             debugPrint('Content: $result');
           }

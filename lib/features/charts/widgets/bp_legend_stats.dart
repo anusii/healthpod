@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/charts/widgets/bp_chart_data_manager.dart';
 
@@ -75,9 +74,11 @@ class BPLegendStats extends StatelessWidget {
                       MarkdownTooltip(
                         message: '''
 
-                          **Systolic Blood Pressure:** The top number in your reading.
-                          Measures the pressure when your heart contracts to pump blood.
-                          Normal reading is typically below 120 mmHg.
+                          **Systolic Blood Pressure**
+
+                          This is the top number in your reading.
+                          It measures the pressure when your heart contracts to pump blood.
+                          A normal reading is typically below 120 mmHg.
 
                         ''',
                         child: Row(
@@ -135,9 +136,11 @@ class BPLegendStats extends StatelessWidget {
                       MarkdownTooltip(
                         message: '''
 
-                          **Diastolic Blood Pressure:** The bottom number in your reading.
-                          Measures the pressure when your heart relaxes between beats.
-                          Normal reading is typically below 80 mmHg.
+                          **Diastolic Blood Pressure**
+
+                          This is the bottom number in your reading.
+                          It measures the pressure when your heart relaxes between beats.
+                          A normal reading is typically below 80 mmHg.
 
                         ''',
                         child: Row(

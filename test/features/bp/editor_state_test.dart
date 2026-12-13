@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/features/table/bp_editor/state.dart';
@@ -34,6 +33,10 @@ import 'package:healthpod/features/table/bp_editor/state.dart';
 
 class _RecordingService {
   final saved = <BPObservation>[];
+
+  /// Logged in, so a new reading is saved to the Pod.
+
+  bool podAvailable = true;
 
   Future<void> saveObservationToPod({
     required BuildContext context,
@@ -103,6 +106,33 @@ void main() {
     await state.saveObservation(context, service, 0);
 
     expect(service.saved.single.timestamp, picked);
+  });
+
+  testWidgets('a new reading made while logged out is kept on the device',
+      (tester) async {
+    final context = await _context(tester);
+    final state = BPEditorState()..observations = [_reading(1)];
+    final service = _RecordingService()..podAvailable = false;
+
+    state.addNewObservation();
+    _type(state, '120', '80', '60');
+    await state.saveObservation(context, service, 0);
+
+    expect(service.saved.single.isLocal, isTrue);
+  });
+
+  testWidgets('editing a device reading leaves it on the device',
+      (tester) async {
+    final context = await _context(tester);
+    final local = _reading(1).copyWith(isLocal: true);
+    final state = BPEditorState()..observations = [local];
+    final service = _RecordingService();
+
+    state.enterEditMode(0);
+    _type(state, '125', '82', '61');
+    await state.saveObservation(context, service, 0);
+
+    expect(service.saved.single.isLocal, isTrue);
   });
 
   test('pressing Add twice leaves a single new row', () {

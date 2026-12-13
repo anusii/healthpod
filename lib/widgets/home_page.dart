@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/home/service/components/appointment_card.dart';
 import 'package:healthpod/features/home/service/components/components.dart';

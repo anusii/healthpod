@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/obs/model.dart';
 import 'package:healthpod/features/table/bp_editor/controllers.dart';
@@ -246,6 +246,11 @@ class BPEditorState with ChangeNotifier {
       diastolic: values['diastolic'],
       heartRate: values['heartRate'],
       notes: controllers.notesController?.text,
+
+      // 20261128 gjw A new reading made while not logged in is kept on this
+      // device; an existing one stays wherever it already is.
+
+      isLocal: isNewObservation ? !editorService.podAvailable : null,
     );
 
     await editorService.saveObservationToPod(

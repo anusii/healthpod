@@ -24,22 +24,21 @@
 /// Authors: Kevin Wang
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/dialogs/confirm_delete.dart';
 import 'package:healthpod/features/diary/models/appointment.dart';
 import 'package:healthpod/features/diary/service.dart';
-import 'package:healthpod/utils/open_add_tab.dart';
 import 'package:healthpod/utils/show_delete_result.dart';
 import 'package:healthpod/widgets/action_buttons.dart';
 import 'package:healthpod/widgets/data_page_header.dart';
+import 'package:healthpod/widgets/feature_popup_scope.dart';
 
 /// A page that displays and manages appointments in a data table format.
 /// Allows users to view, edit, and delete appointments. New appointments are
-/// entered from the **Add** tab, which the heading's button opens.
+/// entered from the **Add** page, which the heading's button opens.
 
 class AppointmentEditorPage extends ConsumerStatefulWidget {
   const AppointmentEditorPage({super.key});
@@ -214,7 +213,7 @@ class _AppointmentEditorPageState extends ConsumerState<AppointmentEditorPage> {
           if (!_isLoading)
             AddRecordButton(
               label: 'Add New Appointment',
-              onPressed: () => openAddTab(ref, 'Appointments'),
+              onPressed: () => FeaturePopupScope.openAddFrom(context),
             ),
         ],
       ),

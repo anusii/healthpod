@@ -1,6 +1,6 @@
-/// HealthPod - Collect and analyse health data preserving privacy using PODs.
+/// Privacy preserving health document management and analysis using PODs
 ///
-// Time-stamp: <Monday 2026-09-21 17:03:18 +1000 Graham Williams>
+// Time-stamp: <>
 ///
 /// Copyright (C) 2025, Software Innovation Institute ANU
 ///

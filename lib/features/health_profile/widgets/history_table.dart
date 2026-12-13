@@ -23,10 +23,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/health_profile.dart';
 import 'package:healthpod/features/health_profile/model.dart';
@@ -99,7 +98,9 @@ class HealthProfileHistoryTable extends StatelessWidget {
           MarkdownTooltip(
             message: '''
 
-              **Delete:** Remove this record from your pod.
+              **Delete**
+
+              Remove this record from your pod.
 
               Use this for an entry made in error. The other entries, and the
               measurements they hold, are left as they are.

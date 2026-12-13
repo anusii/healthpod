@@ -25,9 +25,8 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/profile.dart';
 import 'package:healthpod/utils/fetch_profile_data.dart';

@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/charts/widgets/bp_analyse_button.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
@@ -53,14 +52,21 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
             MarkdownTooltip(
               message: '''
 
-              **Blood Pressure:** A vital measurement of cardiovascular health.
-              It shows how strongly your blood pushes against artery walls.
+              **Blood Pressure**
 
-              Blood pressure is measured in millimeters of mercury (mmHg) and recorded as two numbers: systolic/diastolic.
+              Recorded in mmHg as **systolic** (heart contracting) over
+              **diastolic** (heart relaxing).
 
-              * **Systolic**: Upper number - Pressure when heart contracts
+              Shading follows the systolic line: green normal, pale red
+              high, deep red danger. Dashed lines mark the normal limits,
+              120/80. If you are often above them, see your doctor.
 
-              * **Diastolic**: Lower number - Pressure when heart relaxes
+              **Danger** is 180 systolic or 120 diastolic. Re-measure after
+              five minutes; if still that high, contact your doctor now.
+              With chest pain, breathlessness, numbness, weakness, vision or
+              speech changes, call 000.
+
+              Not medical advice.
 
             ''',
               child: Row(
@@ -129,11 +135,9 @@ class BPChartAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               * Consult your doctor for personalised advice.
 
-              * Healthy lifestyle helps maintain normal blood pressure:
-                  - Regular exercise
-                  - Balanced diet
-                  - Stress management
-                  - Limited sodium & alcohol
+              * A healthy lifestyle helps maintain normal blood pressure:
+                regular exercise, a balanced diet, managing stress, and
+                limiting sodium and alcohol.
 
             ''',
             child: Icon(

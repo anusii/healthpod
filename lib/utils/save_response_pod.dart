@@ -24,8 +24,7 @@
 /// Authors: Ashley Tang
 library;
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:solidpod/solidpod.dart';
 
 import 'package:healthpod/utils/upload_json_to_pod.dart';

@@ -21,13 +21,17 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:solidpod/solidpod.dart' show SolidFunctionCallStatus;
 
 import 'package:healthpod/features/bp/analyser/local_statistics.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
 import 'package:healthpod/features/charts/widgets/bp_chart_app_bar.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
+import 'package:healthpod/utils/device_store.dart';
 
 void main() {
   test('read report counts unreadable and malformed records once', () {
@@ -42,6 +46,55 @@ void main() {
     expect(report.unreadable, 1);
     expect(report.skipped, 3);
     expect(summariseLocalBP(report.records).skippedCount, 1);
+  });
+
+  test('failed Pod reads are counted without becoming empty success', () {
+    final report = parseDecryptedBPRecords([
+      null,
+      SolidFunctionCallStatus.fail.toString(),
+      SolidFunctionCallStatus.notLoggedIn.toString(),
+    ]);
+    expect(report.records, isEmpty);
+    expect(report.skipped, 3);
+    expect(report.unreadable, 3);
+  });
+
+  testWidgets(
+      'logged-out analysis refuses Pod access and leaves device records',
+      (tester) async {
+    final temp = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('local_analysis_scope_test'),
+    ))!;
+    DeviceStore.baseOverride = temp;
+    addTearDown(() async {
+      DeviceStore.baseOverride = null;
+      await temp.delete(recursive: true);
+    });
+    await tester.runAsync(
+      () => DeviceStore.write(
+        'blood_pressure',
+        'synthetic.json.enc.ttl',
+        '{"systolic":200,"diastolic":100,"heart_rate":80}',
+      ),
+    );
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await expectLater(
+        BPEditorService().loadDecryptedRecords(context),
+        throwsA(isA<BPPodUnavailableException>()),
+      );
+      expect(await DeviceStore.readAll('blood_pressure'), hasLength(1));
+    });
   });
 
   Future<void> showButton(
@@ -74,6 +127,7 @@ void main() {
       ),
     );
     expect(calls, 1);
+    expect(find.textContaining('Source: your Solid Pod only.'), findsOneWidget);
     expect(
       find.textContaining('Valid blood pressure records: 2'),
       findsOneWidget,
@@ -122,6 +176,26 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('secret details'), findsNothing);
+  });
+
+  testWidgets('explains Pod-only scope when login is required', (tester) async {
+    var analyses = 0;
+    await showButton(
+      tester,
+      BPLocalAnalyseButton(
+        loadRecords: (_) async => throw const BPPodUnavailableException(),
+        analyse: (records) {
+          analyses++;
+          return summariseLocalBP(records);
+        },
+      ),
+    );
+    expect(find.text('Local analysis requires Pod login'), findsOneWidget);
+    expect(
+      find.textContaining('device-only records are not included'),
+      findsOneWidget,
+    );
+    expect(analyses, 0);
   });
 
   testWidgets('reports when every file is unreadable', (tester) async {

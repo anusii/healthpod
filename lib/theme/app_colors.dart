@@ -25,7 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Core colour palette for the application.
 /// These colours are used throughout the app via the theme system.

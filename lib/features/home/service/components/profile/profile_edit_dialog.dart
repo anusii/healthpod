@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/home/service/components/profile/profile_form_validators.dart';
 
@@ -204,7 +203,9 @@ class ProfileEditDialog {
         MarkdownTooltip(
           message: '''
 
-**Valid Phone Number Formats:**
+**Phone Number**
+
+Enter an Australian mobile or landline, or an international number:
 
 - **Australian Mobile:** +61 4XX XXX XXX or 04XX XXX XXX
 - **Australian Landline:** +61 X XXXX XXXX or 0X XXXX XXXX
@@ -257,7 +258,9 @@ Spaces, dashes and parentheses are allowed.
         MarkdownTooltip(
           message: '''
 
-**Valid Phone Number Formats:**
+**Phone Number**
+
+Enter an Australian mobile or landline, or an international number:
 
 - **Australian Mobile:** +61 4XX XXX XXX or 04XX XXX XXX
 - **Australian Landline:** +61 X XXXX XXXX or 0X XXXX XXXX

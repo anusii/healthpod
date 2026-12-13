@@ -58,4 +58,34 @@ void main() {
 
     expect(entries.length, 1);
   });
+
+  test('accepts a reading stored as numbers or numeric strings', () {
+    expect(SurveyData.hasReading(observation('2026-11-28T09:00:00')), isTrue);
+    expect(
+      SurveyData.hasReading({
+        'timestamp': '2026-11-28T09:00:00',
+        'responses': {'systolic': '118', 'diastolic': ' 76 '},
+      }),
+      isTrue,
+    );
+  });
+
+  test('rejects a record without a usable reading', () {
+    for (final responses in [
+      <String, dynamic>{},
+      {'systolic': 120},
+      {'systolic': 'high', 'diastolic': 80},
+      {'systolic': 0, 'diastolic': 0},
+      null,
+    ]) {
+      expect(
+        SurveyData.hasReading({
+          'timestamp': '2026-11-28T09:00:00',
+          'responses': responses,
+        }),
+        isFalse,
+        reason: '$responses',
+      );
+    }
+  });
 }

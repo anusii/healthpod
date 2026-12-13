@@ -25,10 +25,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/resources/service/resource_service.dart';
 import 'package:healthpod/theme/card_style.dart';
@@ -180,7 +179,13 @@ class _ManagePlanState extends State<ManagePlan> {
                         itemBuilder: (context, index) {
                           return MarkdownTooltip(
                             key: ValueKey(index),
-                            message: '**Drag** to reorder this item',
+                            message: '''
+
+**Reorder**
+
+Drag this item up or down to change its place in your plan.
+
+''',
                             child: Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               child: ListTile(
@@ -198,7 +203,13 @@ class _ManagePlanState extends State<ManagePlan> {
                                   maxLines: null,
                                 ),
                                 trailing: MarkdownTooltip(
-                                  message: '**Delete** this item',
+                                  message: '''
+
+**Delete**
+
+Remove this item from your health management plan.
+
+''',
                                   child: IconButton(
                                     icon: const Icon(Icons.delete),
                                     onPressed: () {
@@ -293,7 +304,13 @@ class _ManagePlanState extends State<ManagePlan> {
                       ),
                     ),
                     MarkdownTooltip(
-                      message: '**Edit** health management plan',
+                      message: '''
+
+**Edit Plan**
+
+Add, change, reorder or remove the items in your health management plan.
+
+''',
                       child: IconButton(
                         icon: const Icon(Icons.edit),
                         onPressed: _editPlan,

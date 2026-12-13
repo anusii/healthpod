@@ -28,8 +28,29 @@ We make this project available for free so if you appreciate the app
 then please show some ❤️ and tap on the star at
 [GitHub](https://github.com/anusii/healthpod) to support our work.
 
+## 2.0 Review and Redesign
+
++ Save without asking where, moving device saves to Pod [2.0.3 20261208 gjw]
++ Activity diary on Home: when, what, where and notes [2.0.2 20261208 gjw]
++ Medical menu, View pages with Add and Data pop ups [2.0.1 20261208 gjw]
++ Appointments and Profile on Home, calendar month arrows [2.0.0 20261208 gjw]
+
+## 1.2 Use without logging in, syncing to the Pod later
+
++ Shorter Blood Pressure Trends tooltip [1.2.6 20261130 gjw]
++ Heart rate chart with advisory ranges, shaded BP chart [1.2.5 20261130 gjw]
++ Icon-only buttons, consistent tooltips [1.2.4 20261130 gjw]
++ Set the Android signing secrets from key.properties [1.2.3 20261130 gjw]
++ Add the square icon the Linux installers need [1.2.2 20261130 gjw]
++ Build installers from the fluttertmpl template [1.2.1 20261130 gjw]
++ Support no login, blood pressure on device until synced [1.2.0 20261129 gjw]
+
 ## 1.1
 
++ Open the Linux window at its saved size [1.1.14 20261128 gjw]
++ Offer to delete unreadable blood pressure files [1.1.13 20261128 gjw]
++ Migrate to material_ui with solidui 2 and solidpod 2 [1.1.12 20261128 gjw]
++ Fix blank blood pressure saves from Add [1.1.11 20261128 gjw]
 + Snap update for gstreamer [1.1.10 20261113 gjw]
 + Fix individual key issue [1.1.9 20261016 tony]
 + Smap update for libx11 [1.1.8 20261016 gjw]

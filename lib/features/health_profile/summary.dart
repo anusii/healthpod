@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/health_profile/model.dart';
 import 'package:healthpod/features/health_profile/service.dart';
@@ -101,12 +100,14 @@ class _HealthProfileSummaryState extends State<HealthProfileSummary> {
         title: MarkdownTooltip(
           message: '''
 
-            **Health Profile:** Your body measurements, each kept with the date
+            **Health Profile**
+
+            Your body measurements, each kept with the date
             you recorded it.
 
-            Weight, height, waist and hip are entered from the **Add** tab and
+            Weight, height, waist and hip are entered from the **Add** page and
             every entry is kept in your pod, so you can see how they have
-            changed under the **Data** tab. Your body mass index and waist to
+            changed under the **Data** page. Your body mass index and waist to
             hip ratio are calculated from the most recent of each.
 
           ''',
@@ -130,7 +131,9 @@ class _HealthProfileSummaryState extends State<HealthProfileSummary> {
           MarkdownTooltip(
             message: '''
 
-              **Refresh:** Re-read your measurements from your pod, picking up
+              **Refresh**
+
+              Re-read your measurements from your pod, picking up
               anything recorded since this screen was opened.
 
             ''',

@@ -25,8 +25,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:solidpod/solidpod.dart';
 
 import 'package:healthpod/features/home/service/components/profile/profile_data_manager.dart';

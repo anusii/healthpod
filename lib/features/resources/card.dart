@@ -23,9 +23,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A card widget that displays a health resource with title, description, and icon.
 
@@ -75,6 +74,7 @@ class ResourceCard extends StatelessWidget {
 
     return MarkdownTooltip(
       message: '''
+
       **$title**
       
       $description

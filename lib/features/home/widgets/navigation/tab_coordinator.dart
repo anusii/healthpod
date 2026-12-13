@@ -34,12 +34,11 @@ import 'package:healthpod/providers/tab_state.dart';
 class TabCoordinator {
   /// The feature folders, in the order of the tabs that show them.
   ///
-  /// The View, Add and Data tabs share a selected index, so this is the one
-  /// place the tab order and the pod folders are tied together.
+  /// The Medical page's feature tabs share their selected index with the Files
+  /// page, so this is the one place the tab order and the pod folders are
+  /// tied together.
 
   static const List<String> _tabDirs = [
-    'diary', // Appointments.
-    'health_profile', // Health Profile.
     'blood_pressure', // Blood Pressure.
     'medication', // Medications.
     'vaccination', // Vaccinations.

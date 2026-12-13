@@ -1,6 +1,6 @@
-/// Stub implementation for non-web platforms.
-///
-/// Copyright (C) 2024-2025, Software Innovation Institute, ANU.
+/// Tests for the Sync To Pod button.
+//
+/// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
 /// Licensed under the GNU General Public License, Version 3 (the "License").
 ///
@@ -19,16 +19,32 @@
 // You should have received a copy of the GNU General Public License along with
 // this program.  If not, see <https://opensource.org/license/gpl-3-0>.
 ///
-/// Authors: Ashley Tang
+/// Authors: Graham Williams
 
 library;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Stub implementation for non-web platforms.
-///
-/// This function does nothing on non-web platforms.
+import 'package:healthpod/widgets/sync_to_pod_button.dart';
 
-void downloadJsonFile(String jsonContent, String fileName) {
-  debugPrint('⚠️ downloadJsonFile: Called on non-web platform');
+void main() {
+  testWidgets('shows its label and calls back when pressed', (tester) async {
+    var pressed = 0;
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SyncToPodButton(count: 2, onPressed: () => pressed++),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Sync To Pod'));
+
+    expect(pressed, 1);
+  });
 }

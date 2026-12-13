@@ -21,7 +21,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/analyser/local_statistics.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
@@ -52,6 +52,14 @@ class _BPLocalAnalyseButtonState extends State<BPLocalAnalyseButton> {
             report.records.isEmpty) {
           throw StateError('No records could be read');
         }
+      } on BPPodUnavailableException {
+        if (mounted) {
+          await _show(
+            'Local analysis requires Pod login',
+            'Please log in to your Solid Pod to use Local Analyse. Only Pod records are analysed; device-only records are not included.',
+          );
+        }
+        return;
       } catch (_) {
         if (mounted) {
           await _show(
@@ -82,6 +90,7 @@ class _BPLocalAnalyseButtonState extends State<BPLocalAnalyseButton> {
       await _show(
         'Local analysis',
         [
+          'Source: your Solid Pod only. Device-only records are not included.',
           'Valid blood pressure records: ${result.observationCount}',
           'Unreadable or invalid records skipped: ${report.skipped + result.skippedCount}',
           line('Systolic', result.systolic, 'mmHg'),

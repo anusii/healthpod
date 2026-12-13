@@ -75,7 +75,10 @@ class HealthDataFormats {
 
 const String _healthUploadTooltip = '''
 
-**Upload**: Tap here to upload a file to your Solid Health Pod.
+**Upload**
+
+Choose a file on this device to upload to this folder of your Solid
+Health Pod.
 
 ''';
 

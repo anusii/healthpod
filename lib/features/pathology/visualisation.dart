@@ -27,11 +27,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:solidpod/solidpod.dart';
 
@@ -454,7 +453,9 @@ class _PathologyVisualisationState
                     icon: const MarkdownTooltip(
                       message: '''
                       
-                      **Refresh:** Tap here to reload your pathology reports.
+                      **Refresh**
+
+                      Tap here to reload your pathology reports.
                       
                       ''',
                       child: Icon(Icons.refresh),
@@ -478,7 +479,7 @@ class _PathologyVisualisationState
                             const SizedBox(height: 16),
                             MarkdownBody(
                               data: 'No pathology reports found.\n\n'
-                                  'Upload reports using the **Add** tab.',
+                                  'Upload reports using the **Add** button.',
                               styleSheet: MarkdownStyleSheet(
                                 p: const TextStyle(
                                   fontSize: 16,

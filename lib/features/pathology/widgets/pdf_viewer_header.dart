@@ -23,9 +23,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
+import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/pathology/model.dart';
 
@@ -59,10 +59,18 @@ class PdfViewerHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back to list',
-            onPressed: onBack,
+          MarkdownTooltip(
+            message: '''
+
+**Back**
+
+Close this report and return to the list of pathology reports.
+
+''',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: onBack,
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
