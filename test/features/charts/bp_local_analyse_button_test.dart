@@ -21,9 +21,13 @@
 
 library;
 
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:solidpod/solidpod.dart' show SolidFunctionCallStatus;
 
@@ -34,6 +38,16 @@ import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
 import 'package:healthpod/utils/device_store.dart';
 
 void main() {
+  final localButton = find.widgetWithIcon(
+    IconButton,
+    Icons.calculate_outlined,
+  );
+
+  Finder localTooltip() => find.descendant(
+        of: find.byType(BPLocalAnalyseButton),
+        matching: find.byType(MarkdownTooltip),
+      );
+
   test('read report counts unreadable and malformed records once', () {
     final report = parseDecryptedBPRecords([
       '{"responses":{"systolic":120,"diastolic":80,"notes":"<http"}}',
@@ -102,7 +116,9 @@ void main() {
     BPLocalAnalyseButton button,
   ) async {
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: button)));
-    await tester.tap(find.byTooltip('Local Analyse'));
+    await tester.tap(localButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Analyse'));
     await tester.pumpAndSettle();
   }
 
@@ -226,6 +242,184 @@ void main() {
     expect(find.textContaining('secret details'), findsNothing);
   });
 
+  testWidgets('MarkdownTooltip explains the local Pod-only workflow',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: BPLocalAnalyseButton())),
+    );
+    final markdown = tester.widget<MarkdownTooltip>(localTooltip());
+    expect(markdown.message, contains('**Local Analyse**'));
+    expect(markdown.message, contains('from your Solid Pod'));
+    expect(markdown.message, contains('HealthPod on this device'));
+    expect(
+      markdown.message,
+      contains('not sent to the Central Analyser through this local'),
+    );
+    expect(markdown.message, contains('Device-only records are not included'));
+    expect(markdown.message, contains('Pod login is required'));
+    expect(tester.widget<IconButton>(localButton).tooltip, isNull);
+    expect(
+      find.descendant(of: localTooltip(), matching: find.byType(Tooltip)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mouse hover shows Markdown without starting analysis',
+      (tester) async {
+    var reads = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: BPLocalAnalyseButton(
+              loadRecords: (_) async {
+                reads++;
+                return const BPReadReport([], 0, 0);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(localButton));
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pumpAndSettle();
+    expect(find.text('Local Analyse'), findsOneWidget);
+    expect(
+      find.textContaining('Device-only records are not included'),
+      findsOneWidget,
+    );
+    expect(reads, 0);
+    await tester.tap(localButton);
+    await tester.pumpAndSettle();
+    expect(reads, 0);
+    await tester.tap(find.text('Analyse'));
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+    expect(find.text('Local analysis'), findsOneWidget);
+  });
+
+  testWidgets('touch long press shows help and a later tap still analyses',
+      (tester) async {
+    var reads = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(
+          body: BPLocalAnalyseButton(
+            loadRecords: (_) async {
+              reads++;
+              return const BPReadReport([], 0, 0);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.longPress(localButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Local Analyse'), findsOneWidget);
+    expect(reads, 0);
+    await tester.tap(localButton);
+    await tester.pumpAndSettle();
+    expect(reads, 0);
+    await tester.tap(find.text('Analyse'));
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+    expect(find.text('Local analysis'), findsOneWidget);
+  });
+
+  testWidgets('busy state disables repeated clicks until the dialog closes',
+      (tester) async {
+    final pending = Completer<BPReadReport>();
+    var reads = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BPLocalAnalyseButton(
+            loadRecords: (_) {
+              reads++;
+              return pending.future;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(localButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Analyse'));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<IconButton>(localButton).onPressed, isNull);
+    expect(
+      tester.widget<MarkdownTooltip>(localTooltip()).message,
+      contains('**Analysing...**'),
+    );
+    // An attempted toolbar press now hits the non-dismissible modal barrier.
+    await tester.tapAt(tester.getCenter(localButton));
+    await tester.pump();
+    expect(reads, 1);
+    pending.complete(const BPReadReport([], 0, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(localButton).onPressed, isNull);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(localButton).onPressed, isNotNull);
+    expect(
+      tester.widget<MarkdownTooltip>(localTooltip()).message,
+      contains('**Local Analyse**'),
+    );
+  });
+
+  testWidgets('button has one concise accessible label in each state',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      final pending = Completer<BPReadReport>();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BPLocalAnalyseButton(loadRecords: (_) => pending.future),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Local Analyse'), findsOneWidget);
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Local Analyse'))
+          .getSemanticsData();
+      expect(data.label, 'Local Analyse');
+      expect(data.tooltip, isEmpty);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Local Analyse')),
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+      );
+      await tester.tap(localButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Analyse'));
+      await tester.pump();
+      await tester.pump();
+      // The modal exposes the progress label; the toolbar remains disabled
+      // behind it and retains its concise busy label.
+      expect(
+        find.bySemanticsLabel('Local analysis in progress'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Icon>(find.byIcon(Icons.calculate_outlined))
+            .semanticLabel,
+        'Analysing...',
+      );
+      expect(tester.widget<IconButton>(localButton).onPressed, isNull);
+      pending.complete(const BPReadReport([], 0, 0));
+      await tester.pumpAndSettle();
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   for (final platform in TargetPlatform.values) {
     testWidgets('chart exposes local analysis on $platform', (tester) async {
       await tester.pumpWidget(
@@ -234,7 +428,8 @@ void main() {
           home: const Scaffold(appBar: BPChartAppBar()),
         ),
       );
-      expect(find.byTooltip('Local Analyse'), findsOneWidget);
+      expect(localTooltip(), findsOneWidget);
+      expect(localButton, findsOneWidget);
     });
   }
 
@@ -246,7 +441,8 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(appBar: BPChartAppBar())),
     );
-    expect(find.byTooltip('Local Analyse'), findsOneWidget);
+    expect(localTooltip(), findsOneWidget);
+    expect(localButton, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

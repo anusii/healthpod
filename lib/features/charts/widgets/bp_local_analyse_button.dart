@@ -21,10 +21,12 @@
 
 library;
 
+import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/bp/analyser/local_statistics.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
+import 'package:healthpod/features/charts/widgets/bp_local_analyse_dialog.dart';
 
 class BPLocalAnalyseButton extends StatefulWidget {
   const BPLocalAnalyseButton({super.key, this.loadRecords, this.analyse});
@@ -38,89 +40,82 @@ class BPLocalAnalyseButton extends StatefulWidget {
 }
 
 class _BPLocalAnalyseButtonState extends State<BPLocalAnalyseButton> {
-  bool _busy = false;
+  DialogRoute<void>? _dialog;
+  bool _loading = false;
 
-  Future<void> _run() async {
-    setState(() => _busy = true);
+  Future<void> _open() async {
+    // Set before the first await: rapid presses cannot open a second route.
+    if (_dialog != null) return;
+    late final DialogRoute<void> route;
+    route = DialogRoute<void>(
+      context: context,
+      builder: (_) => BPLocalAnalyseDialog(
+        loadRecords:
+            widget.loadRecords ?? BPEditorService().loadDecryptedRecords,
+        analyse: widget.analyse ?? summariseLocalBP,
+        onLoadingChanged: (loading) {
+          if (mounted && identical(_dialog, route)) {
+            setState(() => _loading = loading);
+          }
+        },
+      ),
+    );
+    setState(() => _dialog = route);
     try {
-      late final BPReadReport report;
-      try {
-        report = await (widget.loadRecords ??
-            BPEditorService().loadDecryptedRecords)(context);
-        if (report.unreadable > 0 &&
-            report.unreadable == report.skipped &&
-            report.records.isEmpty) {
-          throw StateError('No records could be read');
-        }
-      } on BPPodUnavailableException {
-        if (mounted) {
-          await _show(
-            'Local analysis requires Pod login',
-            'Please log in to your Solid Pod to use Local Analyse. Only Pod records are analysed; device-only records are not included.',
-          );
-        }
-        return;
-      } catch (_) {
-        if (mounted) {
-          await _show(
-            'Local analysis unavailable',
-            'Could not read your blood pressure records from your Pod. Check your connection and security key, then try again.',
-          );
-        }
-        return;
-      }
-      if (!mounted) return;
-      late final LocalBPSummary result;
-      try {
-        result = (widget.analyse ?? summariseLocalBP)(report.records);
-      } catch (_) {
-        if (mounted) {
-          await _show(
-            'Local analysis unavailable',
-            'Could not analyse your blood pressure records. Please try again.',
-          );
-        }
-        return;
-      }
-      String line(String label, LocalMeasure measure, String unit) {
-        final value = measure.displayAverage;
-        return '$label: ${value == null ? 'No valid values' : '${value.toStringAsFixed(1)} $unit'} (${measure.count} valid)';
-      }
-
-      await _show(
-        'Local analysis',
-        [
-          'Source: your Solid Pod only. Device-only records are not included.',
-          'Valid blood pressure records: ${result.observationCount}',
-          'Unreadable or invalid records skipped: ${report.skipped + result.skippedCount}',
-          line('Systolic', result.systolic, 'mmHg'),
-          line('Diastolic', result.diastolic, 'mmHg'),
-          line('Heart rate', result.heartRate, 'bpm'),
-        ].join('\n\n'),
-      );
+      await Navigator.of(context, rootNavigator: true).push(route);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && identical(_dialog, route)) {
+        setState(() {
+          _dialog = null;
+          _loading = false;
+        });
+      }
     }
   }
 
-  Future<void> _show(String title, String message) => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: SingleChildScrollView(child: Text(message)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
+  @override
+  void dispose() {
+    final route = _dialog;
+    _dialog = null;
+    // The route is on the root navigator and can outlive the chart. Remove
+    // only our route, after the current navigation/build has unlocked.
+    if (route != null) {
+      final navigator = route.navigator;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navigator != null && navigator.mounted && route.isActive) {
+          navigator.removeRoute(route);
+        }
+      });
+    }
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context) => IconButton(
-        onPressed: _busy ? null : _run,
-        icon: const Icon(Icons.calculate_outlined),
-        tooltip: _busy ? 'Analysing...' : 'Local Analyse',
+  Widget build(BuildContext context) => TooltipTheme(
+        // The rich tooltip is visual help; retain one concise button label
+        // rather than announcing its WidgetSpan as a second tooltip label.
+        data: TooltipTheme.of(context).copyWith(excludeFromSemantics: true),
+        child: MarkdownTooltip(
+          message: '''
+
+**${_loading ? 'Analysing...' : 'Local Analyse'}**
+
+Analyse blood pressure observations from your Solid Pod directly within
+HealthPod on this device.
+
+Raw observations are not sent to the Central Analyser through this local
+analysis workflow.
+
+Device-only records are not included. Pod login is required.
+
+''',
+          child: IconButton(
+            onPressed: _dialog == null ? _open : null,
+            icon: Icon(
+              Icons.calculate_outlined,
+              semanticLabel: _loading ? 'Analysing...' : 'Local Analyse',
+            ),
+          ),
+        ),
       );
 }
