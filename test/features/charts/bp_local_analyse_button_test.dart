@@ -37,6 +37,8 @@ import 'package:healthpod/features/charts/widgets/bp_chart_app_bar.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
 import 'package:healthpod/utils/device_store.dart';
 
+import '../bp/analyser/local_model_test_support.dart';
+
 void main() {
   final localButton = find.widgetWithIcon(
     IconButton,
@@ -135,6 +137,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => report,
         analyse: (records) {
           calls++;
@@ -167,6 +170,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => const BPReadReport([], 0, 0),
       ),
     );
@@ -184,6 +188,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => throw StateError('secret details'),
       ),
     );
@@ -199,6 +204,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => throw const BPPodUnavailableException(),
         analyse: (records) {
           analyses++;
@@ -218,6 +224,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => const BPReadReport([], 2, 2),
       ),
     );
@@ -231,6 +238,7 @@ void main() {
     await showButton(
       tester,
       BPLocalAnalyseButton(
+        access: testLocalAccess(),
         loadRecords: (_) async => const BPReadReport([], 0, 0),
         analyse: (_) => throw StateError('secret details'),
       ),
@@ -245,7 +253,13 @@ void main() {
   testWidgets('MarkdownTooltip explains the local Pod-only workflow',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: BPLocalAnalyseButton())),
+      MaterialApp(
+        home: Scaffold(
+          body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
+          ),
+        ),
+      ),
     );
     final markdown = tester.widget<MarkdownTooltip>(localTooltip());
     expect(markdown.message, contains('**Local Analyse**'));
@@ -272,6 +286,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: BPLocalAnalyseButton(
+              access: testLocalAccess(),
               loadRecords: (_) async {
                 reads++;
                 return const BPReadReport([], 0, 0);
@@ -310,6 +325,7 @@ void main() {
         theme: ThemeData(platform: TargetPlatform.android),
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) async {
               reads++;
               return const BPReadReport([], 0, 0);
@@ -339,6 +355,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) {
               reads++;
               return pending.future;
@@ -381,7 +398,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: BPLocalAnalyseButton(loadRecords: (_) => pending.future),
+            body: BPLocalAnalyseButton(
+              access: testLocalAccess(),
+              loadRecords: (_) => pending.future,
+            ),
           ),
         ),
       );

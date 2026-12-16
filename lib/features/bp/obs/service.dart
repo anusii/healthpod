@@ -225,12 +225,21 @@ class BPEditorService {
   ///
   /// Missing timestamps and heart rates are accepted by the statistical core.
   /// Unlike the editor load, this never loads device files or offers deletion.
-  Future<BPReadReport> loadDecryptedRecords(BuildContext context) async {
+  Future<BPReadReport> loadDecryptedRecords(
+    BuildContext context, {
+    bool Function()? isCancelled,
+    String? ownerWebId,
+  }) async {
+    // The SDK cannot abort HTTP requests. Stop scheduling further file reads
+    // when cancelled; the caller drains outstanding reads and discards them.
+    bool stopped() => isCancelled?.call() ?? false;
     if (!await isLoggedIn()) throw const BPPodUnavailableException();
-    if (!context.mounted) return const BPReadReport([], 0, 0);
+    if (!context.mounted || stopped()) return const BPReadReport([], 0, 0);
 
-    final dirUrl = await getDirUrl(getFeaturePath(feature));
+    final dirUrl = await getDirUrl(getFeaturePath(feature), webId: ownerWebId);
+    if (stopped()) return const BPReadReport([], 0, 0);
     final resources = await getResourcesInContainer(dirUrl);
+    if (stopped()) return const BPReadReport([], 0, 0);
     final files = resources.files.where((f) => f.endsWith('.enc.ttl')).toList();
     if (files.isEmpty || !context.mounted) {
       return const BPReadReport([], 0, 0);
@@ -240,13 +249,14 @@ class BPEditorService {
       context,
       const Text('Please enter your security key to access your health data'),
     );
-    if (!context.mounted) return const BPReadReport([], 0, 0);
+    if (!context.mounted || stopped()) return const BPReadReport([], 0, 0);
 
     final contents = await mapWithConcurrency<String, String?>(
       files,
       (file) async {
+        if (stopped()) return null;
         try {
-          return await readPod('$feature/$file');
+          return await readPod('$feature/$file', ownerWebId: ownerWebId);
         } catch (_) {
           return null;
         }

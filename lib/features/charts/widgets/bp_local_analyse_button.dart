@@ -24,16 +24,23 @@ library;
 import 'package:markdown_tooltip/markdown_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:healthpod/features/bp/analyser/local_analysis_access.dart';
 import 'package:healthpod/features/bp/analyser/local_statistics.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_dialog.dart';
 
 class BPLocalAnalyseButton extends StatefulWidget {
-  const BPLocalAnalyseButton({super.key, this.loadRecords, this.analyse});
+  const BPLocalAnalyseButton({
+    super.key,
+    this.loadRecords,
+    this.analyse,
+    this.access,
+  });
 
   /// Optional dependencies allow the workflow to be tested without a Pod.
   final Future<BPReadReport> Function(BuildContext)? loadRecords;
   final LocalBPSummary Function(Iterable<Object?>)? analyse;
+  final LocalAnalysisAccess? access;
 
   @override
   State<BPLocalAnalyseButton> createState() => _BPLocalAnalyseButtonState();
@@ -52,6 +59,14 @@ class _BPLocalAnalyseButtonState extends State<BPLocalAnalyseButton> {
       builder: (_) => BPLocalAnalyseDialog(
         loadRecords:
             widget.loadRecords ?? BPEditorService().loadDecryptedRecords,
+        loadCancellable: widget.loadRecords == null
+            ? (context, token, user) => BPEditorService().loadDecryptedRecords(
+                  context,
+                  isCancelled: () => token.isCancelled,
+                  ownerWebId: user,
+                )
+            : null,
+        access: widget.access,
         analyse: widget.analyse ?? summariseLocalBP,
         onLoadingChanged: (loading) {
           if (mounted && identical(_dialog, route)) {

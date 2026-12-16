@@ -31,6 +31,8 @@ import 'package:healthpod/features/bp/obs/service.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_button.dart';
 import 'package:healthpod/features/charts/widgets/bp_local_analyse_dialog.dart';
 
+import '../bp/analyser/local_model_test_support.dart';
+
 const _report = BPReadReport(
   [
     '{"responses":{"systolic":120,"diastolic":80,"heart_rate":60}}',
@@ -62,6 +64,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) async {
               reads++;
               return _report;
@@ -93,7 +96,6 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
     expect(find.text('Analyse'), findsOneWidget);
     for (final text in [
-      'Past Analyses',
       'Revoke Permissions',
       'population average',
       'https://solid.dev.empwr.au/Analyser/profile/card#me',
@@ -117,6 +119,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: BPLocalAnalyseButton(
+              access: testLocalAccess(),
               loadRecords: (_) async {
                 reads++;
                 return _report;
@@ -148,6 +151,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) {
               // The frame boundary must precede the real read.
               loadingVisibleAtRead =
@@ -233,6 +237,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) =>
                 ++reads == 1 ? pending.future : Future.value(_report),
           ),
@@ -273,6 +278,7 @@ void main() {
               valueListenable: visible,
               builder: (_, show, __) => show
                   ? BPLocalAnalyseButton(
+                      access: testLocalAccess(),
                       loadRecords: (_) => pending.future,
                       analyse: (records) {
                         calculations++;
@@ -315,6 +321,7 @@ void main() {
             valueListenable: visible,
             builder: (_, show, __) => show
                 ? BPLocalAnalyseButton(
+                    access: testLocalAccess(),
                     loadRecords: (_) async {
                       reads++;
                       return _report;
@@ -344,6 +351,7 @@ void main() {
         navigatorKey: navigator,
         home: Scaffold(
           body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
             loadRecords: (_) => pending.future,
             analyse: (records) {
               calculations++;
@@ -381,8 +389,12 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: BPLocalAnalyseButton()),
+      MaterialApp(
+        home: Scaffold(
+          body: BPLocalAnalyseButton(
+            access: testLocalAccess(),
+          ),
+        ),
       ),
     );
     await _open(tester);

@@ -24,23 +24,34 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/constants/analyser.dart';
+import 'package:healthpod/features/bp/analyser/local_analysis_access.dart';
+import 'package:healthpod/features/bp/analyser/local_analysis_runner.dart';
+import 'package:healthpod/features/bp/analyser/local_analysis_session.dart';
 import 'package:healthpod/features/bp/analyser/local_statistics.dart';
 import 'package:healthpod/features/bp/obs/service.dart';
+import 'package:healthpod/features/charts/widgets/bp_local_history_dialog.dart';
 
 /// One owned route for confirmation, work and the existing local result.
-/// No observations are read until Analyse is pressed. History and storage
-/// remain separate responsibilities and are not available in this dialogue.
+/// No observations are read until Analyse is pressed. History reads summaries.
 class BPLocalAnalyseDialog extends StatefulWidget {
   const BPLocalAnalyseDialog({
     super.key,
     required this.loadRecords,
     required this.analyse,
     required this.onLoadingChanged,
+    this.loadCancellable,
+    this.access,
   });
 
   final Future<BPReadReport> Function(BuildContext) loadRecords;
   final LocalBPSummary Function(Iterable<Object?>) analyse;
   final ValueChanged<bool> onLoadingChanged;
+  final Future<BPReadReport> Function(
+    BuildContext,
+    LocalAnalysisCancellation,
+    String user,
+  )? loadCancellable;
+  final LocalAnalysisAccess? access;
 
   @override
   State<BPLocalAnalyseDialog> createState() => _BPLocalAnalyseDialogState();
@@ -48,8 +59,26 @@ class BPLocalAnalyseDialog extends StatefulWidget {
 
 class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
   bool _loading = false;
+  bool _saving = false;
+  final _token = LocalAnalysisCancellation();
+  late final _access = widget.access ?? LocalAnalysisAccess();
   String? _title;
   String? _message;
+  DialogRoute<void>? _historyRoute;
+
+  Future<void> _history() async {
+    if (_historyRoute != null) return;
+    final route = DialogRoute<void>(
+      context: context,
+      builder: (_) => BPLocalHistoryDialog(access: _access),
+    );
+    _historyRoute = route;
+    try {
+      await Navigator.of(context, rootNavigator: true).push(route);
+    } finally {
+      if (identical(_historyRoute, route)) _historyRoute = null;
+    }
+  }
 
   /// Do not display late results behind an unrelated route, or after this
   /// dialogue has closed. Removing this exact route never pops another one.
@@ -80,20 +109,46 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted || !_canPresent()) return;
 
-      late final BPReadReport report;
       try {
-        report = await widget.loadRecords(context);
-        if (report.unreadable > 0 &&
-            report.unreadable == report.skipped &&
-            report.records.isEmpty) {
-          throw StateError('No records could be read');
-        }
+        final outcome = await runLocalAnalysis(
+          access: _access,
+          token: _token,
+          read: (user) async {
+            final report =
+                await (widget.loadCancellable?.call(context, _token, user) ??
+                    widget.loadRecords(context));
+            if (!_canPresent()) _token.cancel();
+            _token.check();
+            return report;
+          },
+          analyse: widget.analyse,
+          onSaving: () {
+            if (mounted) setState(() => _saving = true);
+          },
+        );
+        _token.check();
+        _finish('Local analysis', outcome.message);
+      } on LocalAnalysisCancelled {
+        _finish(
+          'Local analysis cancelled',
+          'Analysis stopped. No result will be displayed. A Pod request already in progress may have completed; a snapshot write that had already started cannot be undone.',
+        );
+      } on LocalAnalysisBusy {
+        _finish(
+          'Local analysis is still finishing',
+          'An earlier local analysis still has Pod requests in progress. Wait for it to finish before starting another.',
+        );
       } on BPPodUnavailableException {
         _finish(
           'Local analysis requires Pod login',
           'Please log in to your Solid Pod to use Local Analyse. Only Pod records are analysed; device-only records are not included.',
         );
         return;
+      } on LocalAnalysisCalculationFailure {
+        _finish(
+          'Local analysis unavailable',
+          'Could not analyse your blood pressure records. Please try again.',
+        );
       } catch (_) {
         _finish(
           'Local analysis unavailable',
@@ -101,46 +156,29 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
         );
         return;
       }
-      if (!_canPresent()) return;
-
-      late final LocalBPSummary result;
-      try {
-        // This verified computation is synchronous and intentionally unchanged.
-        // A sufficiently large future workload may need background execution.
-        result = widget.analyse(report.records);
-      } catch (_) {
-        _finish(
-          'Local analysis unavailable',
-          'Could not analyse your blood pressure records. Please try again.',
-        );
-        return;
-      }
-
-      String line(String label, LocalMeasure measure, String unit) {
-        final value = measure.displayAverage;
-        return '$label: ${value == null ? 'No valid values' : '${value.toStringAsFixed(1)} $unit'} (${measure.count} valid)';
-      }
-
-      _finish(
-        'Local analysis',
-        [
-          'Source: your Solid Pod only. Device-only records are not included.',
-          'Valid blood pressure records: ${result.observationCount}',
-          'Unreadable or invalid records skipped: ${report.skipped + result.skippedCount}',
-          line('Systolic', result.systolic, 'mmHg'),
-          line('Diastolic', result.diastolic, 'mmHg'),
-          line('Heart rate', result.heartRate, 'bpm'),
-        ].join('\n\n'),
-      );
     } finally {
       widget.onLoadingChanged(false);
     }
   }
 
   @override
+  void dispose() {
+    _token.cancel();
+    final route = _historyRoute;
+    final navigator = route?.navigator;
+    if (route != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navigator != null && navigator.mounted && route.isActive) {
+          navigator.removeRoute(route);
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => PopScope(
-        // Closing the initial/result dialogue is safe. Closing a loading
-        // dialogue would hide work that these Pod APIs cannot yet abort.
+        // Keep the operation owned until in-flight requests drain.
         canPop: !_loading,
         child: AlertDialog(
           scrollable: true,
@@ -152,10 +190,10 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
           content: SizedBox(
             width: Analyser.dialogWidth,
             child: _loading
-                ? const Column(
+                ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -163,9 +201,13 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
                           semanticsLabel: 'Local analysis in progress',
                         ),
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Text(
-                        'Reading and analysing observations from your Solid Pod.',
+                        _token.isCancelled
+                            ? 'Cancelling... Waiting for requests already in progress to finish.'
+                            : _saving
+                                ? 'Saving an encrypted statistical snapshot to your Solid Pod.'
+                                : 'Reading and analysing observations from your Solid Pod.',
                       ),
                     ],
                   )
@@ -191,13 +233,32 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
                             'Only observations stored in your Solid Pod are included. '
                             'Device-only records are excluded. Pod login is required.',
                           ),
+                          SizedBox(height: 12),
+                          Text(
+                            'Completed analyses with valid observations are saved '
+                            'as encrypted statistical snapshots in your Solid Pod. '
+                            'These snapshots contain no raw observations.',
+                          ),
                         ],
                       ),
           ),
           actions: _loading
-              ? null
+              ? [
+                  TextButton(
+                    onPressed: _token.isCancelled
+                        ? null
+                        : () {
+                            setState(_token.cancel);
+                          },
+                    child: const Text('Cancel'),
+                  ),
+                ]
               : _message != null
                   ? [
+                      TextButton(
+                        onPressed: _history,
+                        child: const Text('Past Analyses'),
+                      ),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         child: const Text('Close'),
@@ -207,6 +268,10 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         child: const Text('Cancel'),
+                      ),
+                      TextButton(
+                        onPressed: _history,
+                        child: const Text('Past Analyses'),
                       ),
                       TextButton(
                         onPressed: _run,

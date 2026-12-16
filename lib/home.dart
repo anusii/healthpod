@@ -44,6 +44,7 @@ import 'package:solidui/solidui.dart'
         SolidThemeToggleConfig,
         SolidVersionConfig;
 
+import 'package:healthpod/features/bp/analyser/local_analysis_session.dart';
 import 'package:healthpod/features/home/managers/home_state_manager.dart';
 import 'package:healthpod/features/home/widgets/menu_builder.dart';
 import 'package:healthpod/providers/tab_state.dart';
@@ -124,8 +125,14 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
   /// Initialises all required data including footer data and feature folders.
 
   Future<void> _initialiseData() async {
+    final localCache = LocalAnalysisCache.instance;
+    final generation = localCache.generation;
     await HomeStateManager.initialiseData(context, _webId, (webId, isKeySaved) {
       if (mounted) {
+        // A disposed/older home must not invalidate a newer login's cache.
+        if (localCache.generation == generation) {
+          localCache.synchronise(webId);
+        }
         setState(() {
           _webId = webId;
           _isKeySaved = isKeySaved;
@@ -323,7 +330,10 @@ fixes, and new features.
 
       // LOGOUT.
 
-      onLogout: (context) => SolidAuthHandler.instance.handleLogout(context),
+      onLogout: (context) {
+        LocalAnalysisCache.instance.clear();
+        SolidAuthHandler.instance.handleLogout(context);
+      },
     );
   }
 }
