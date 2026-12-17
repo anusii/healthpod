@@ -68,7 +68,7 @@ class ProfileEditDialog {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Edit Profile Details'),
+          title: const Text('Edit Private Details'),
           content: SingleChildScrollView(
             child: Form(
               key: formKey,

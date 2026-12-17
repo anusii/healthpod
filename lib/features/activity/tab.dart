@@ -27,14 +27,17 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import 'package:healthpod/dialogs/alert.dart';
 import 'package:healthpod/features/activity/models/activity.dart';
 import 'package:healthpod/features/activity/service.dart';
+import 'package:healthpod/features/activity/widgets/activity_edit_dialog.dart';
 import 'package:healthpod/features/activity/widgets/activity_list.dart';
 import 'package:healthpod/features/diary/widgets/month_year_selector.dart';
 
 /// The View page of the activity diary, laid out as the appointments calendar
-/// is. Activities are added from the **Add** pop up and changed or removed
-/// from the **Data** pop up, so this page only displays them.
+/// is. Activities are added from the **Add** pop up and removed from the
+/// **Data** pop up. Each can be edited here, such as to record the outcome of
+/// an appointment copied in from the appointments calendar.
 
 class ActivityTab extends StatefulWidget {
   const ActivityTab({super.key});
@@ -65,6 +68,26 @@ class _ActivityTabState extends State<ActivityTab> {
       _activities = activities;
       _loading = false;
     });
+  }
+
+  /// Edits an activity, saving the change as a new file and then deleting the
+  /// original, as the Data pop up does.
+
+  Future<void> _editActivity(Activity original) async {
+    final updated = await showActivityEditDialog(
+      context,
+      original,
+      {for (final a in _activities) ...a.tags},
+    );
+    if (updated == null || !mounted) return;
+    final saved = await ActivityService.saveActivity(context, updated);
+    if (!mounted) return;
+    if (!saved) {
+      await alert(context, 'The activity was not saved.', 'Save Failed');
+      return;
+    }
+    await ActivityService.deleteActivity(original);
+    await _loadActivities();
   }
 
   List<Activity> _activitiesForDay(DateTime day) =>
@@ -150,6 +173,7 @@ class _ActivityTabState extends State<ActivityTab> {
                 ? _activitiesForDay(_selectedDay!)
                 : _activitiesForMonth(),
             onShowMonth: () => setState(() => _selectedDay = null),
+            onEdit: _editActivity,
           ),
         ),
       ],

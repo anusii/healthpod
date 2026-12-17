@@ -45,6 +45,11 @@ class Activity {
 
   final String notes;
 
+  /// Tags grouping related activities, such as Physio or Clinic, as photos
+  /// are tagged in photopod and tasks in todopod.
+
+  final List<String> tags;
+
   /// The exact filename this activity was loaded from on the Pod, if known.
   /// Used to delete or replace it precisely.
 
@@ -60,6 +65,7 @@ class Activity {
     required this.title,
     this.location = '',
     this.notes = '',
+    this.tags = const [],
     this.sourceFile,
     this.isLocal = false,
   });
@@ -78,6 +84,11 @@ class Activity {
       title: data[ActivitySurveyConstants.fieldTitle]?.toString() ?? '',
       location: data[ActivitySurveyConstants.fieldLocation]?.toString() ?? '',
       notes: data[ActivitySurveyConstants.fieldNotes]?.toString() ?? '',
+      tags: [
+        for (final tag
+            in data[ActivitySurveyConstants.fieldTags] as List? ?? [])
+          tag.toString(),
+      ],
       sourceFile: sourceFile,
       isLocal: isLocal,
     );
@@ -90,5 +101,6 @@ class Activity {
         ActivitySurveyConstants.fieldTitle: title,
         ActivitySurveyConstants.fieldLocation: location,
         ActivitySurveyConstants.fieldNotes: notes,
+        ActivitySurveyConstants.fieldTags: tags,
       };
 }

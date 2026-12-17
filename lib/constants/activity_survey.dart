@@ -36,6 +36,10 @@ class ActivitySurveyConstants {
   static const String fieldLocation = 'location';
   static const String fieldNotes = 'notes';
 
+  /// Tags are set when editing an activity rather than asked in the survey.
+
+  static const String fieldTags = 'tags';
+
   /// Questions displayed in the survey.
 
   static const String date = 'When was the activity?';

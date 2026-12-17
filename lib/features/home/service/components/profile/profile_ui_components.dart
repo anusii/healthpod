@@ -98,14 +98,14 @@ class ProfileUIComponents {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Text(
-          'Profile Details',
+          'Private Details',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         if (showEditButton)
           MarkdownTooltip(
             message: '''
 
-**Edit Profile Details**
+**Edit Private Details**
 
 Click to modify your personal information:
 

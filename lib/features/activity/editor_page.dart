@@ -104,6 +104,7 @@ class _ActivityEditorPageState extends State<ActivityEditorPage> {
       title: _titleController.text,
       location: _locationController.text,
       notes: _notesController.text,
+      tags: original.tags,
     );
     final saved = await ActivityService.saveActivity(context, updated);
     if (saved) await ActivityService.deleteActivity(original);

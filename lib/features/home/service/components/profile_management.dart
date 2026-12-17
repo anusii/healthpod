@@ -94,9 +94,9 @@ class _ProfileManagementState extends State<ProfileManagement> {
                 ),
                 const SizedBox(height: 24),
 
-                // Combined Profile Details Section with photo editing capability.
+                // Combined Private Details Section with photo editing capability.
                 _buildSection(
-                  title: 'Profile Details',
+                  title: 'Private Details',
                   child: ProfileDetails(
                     isEditing: _isEditing,
                     onDataChanged: _handleProfileDataChanged,

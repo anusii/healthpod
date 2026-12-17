@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
+import 'package:healthpod/features/activity/widgets/activity_edit_dialog.dart';
 import 'package:healthpod/features/activity/widgets/activity_list.dart';
 
 void main() {
@@ -55,9 +56,19 @@ void main() {
       });
       expect(activity.location, '');
       expect(activity.notes, '');
+      expect(activity.tags, isEmpty);
       final again = Activity.fromJson(activity.toJson());
       expect(again.date, activity.date);
       expect(again.title, 'Swim');
+    });
+
+    test('tags round trip', () {
+      final activity = Activity(
+        date: DateTime(2026, 12, 7),
+        title: 'Physio',
+        tags: ['Knee', 'Clinic'],
+      );
+      expect(Activity.fromJson(activity.toJson()).tags, ['Knee', 'Clinic']);
     });
 
     test('a missing date throws', () {
@@ -76,6 +87,7 @@ void main() {
       DateTime? selectedDay,
       List<Activity> items = const [],
       VoidCallback? onShowMonth,
+      ValueChanged<Activity>? onEdit,
     }) =>
         tester.pumpWidget(
           MaterialApp(
@@ -86,6 +98,7 @@ void main() {
                 selectedDay: selectedDay,
                 items: items,
                 onShowMonth: onShowMonth ?? () {},
+                onEdit: onEdit ?? (_) {},
               ),
             ),
           ),
@@ -126,6 +139,85 @@ void main() {
       expect(find.text('No activities on this day.'), findsOneWidget);
       await tester.tap(find.text('Show month'));
       expect(shown, isTrue);
+    });
+
+    testWidgets('Edit passes the activity to onEdit', (tester) async {
+      final walk = Activity(date: DateTime(2026, 12, 7, 9, 30), title: 'Walk');
+      Activity? edited;
+      await pump(tester, items: [walk], onEdit: (a) => edited = a);
+      await tester.tap(find.byIcon(Icons.edit));
+      expect(edited, same(walk));
+    });
+  });
+
+  group('ActivityEditDialog', () {
+    final walk = Activity(
+      date: DateTime(2026, 12, 7, 9, 30),
+      title: 'Walk',
+      location: 'Lake',
+      tags: ['Outdoors'],
+    );
+
+    // A tall view, so that the whole dialog is on screen to be tapped.
+
+    Future<void> pump(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ActivityEditDialog(
+              activity: walk,
+              tags: const ['Outdoors', 'Physio'],
+            ),
+          ),
+        ),
+      );
+    }
+
+    TextButton save(WidgetTester tester) =>
+        tester.widget<TextButton>(find.widgetWithText(TextButton, 'Save'));
+
+    testWidgets('Save is disabled until a change is made', (tester) async {
+      await pump(tester);
+      expect(save(tester).onPressed, isNull);
+      await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Good');
+      await tester.pump();
+      expect(save(tester).onPressed, isNotNull);
+      await tester.enterText(find.widgetWithText(TextField, 'Notes'), '');
+      await tester.pump();
+      expect(save(tester).onPressed, isNull);
+    });
+
+    testWidgets('adding and removing a tag enables then disables Save', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Outdoors'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Add a tag'),
+        'Gym',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('Gym'), findsOneWidget);
+      expect(save(tester).onPressed, isNotNull);
+      await tester.tap(find.byTooltip('Remove "Gym"'));
+      await tester.pump();
+      expect(find.text('Gym'), findsNothing);
+      expect(save(tester).onPressed, isNull);
+    });
+
+    testWidgets('an empty title shows an error and disables Save', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'What'), ' ');
+      await tester.pump();
+      expect(find.text('Please name the activity.'), findsOneWidget);
+      expect(save(tester).onPressed, isNull);
     });
   });
 }

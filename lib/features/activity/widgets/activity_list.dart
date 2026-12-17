@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
 import 'package:healthpod/features/activity/widgets/activity_details_dialog.dart';
+import 'package:healthpod/widgets/action_buttons.dart';
 import 'package:healthpod/widgets/on_device_marker.dart';
 
 /// The list below the calendar, as for appointments. Shows a busy indicator
@@ -42,6 +43,7 @@ class ActivityList extends StatelessWidget {
     required this.selectedDay,
     required this.items,
     required this.onShowMonth,
+    required this.onEdit,
   });
 
   final bool loading;
@@ -49,6 +51,29 @@ class ActivityList extends StatelessWidget {
   final DateTime? selectedDay;
   final List<Activity> items;
   final VoidCallback onShowMonth;
+  final ValueChanged<Activity> onEdit;
+
+  // 20261217 gjw A small pill for a tag, as todopod shows a task's tags.
+
+  Widget _tagChip(BuildContext context, String tag) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        tag,
+        style: TextStyle(
+          fontSize: 11,
+          color: scheme.onSecondaryContainer,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,14 +145,38 @@ class ActivityList extends StatelessWidget {
                         leading:
                             activity.isLocal ? const OnDeviceMarker() : null,
                         title: Text(activity.title),
-                        subtitle: Text(
-                          activity.location.isEmpty
-                              ? when
-                              : '$when · ${activity.location}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [
+                            Text(
+                              activity.location.isEmpty
+                                  ? when
+                                  : '$when · ${activity.location}',
+                            ),
+                            if (activity.tags.isNotEmpty)
+                              Wrap(
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  for (final tag in activity.tags)
+                                    _tagChip(context, tag),
+                                ],
+                              ),
+                          ],
                         ),
-                        trailing: activity.notes.isEmpty
-                            ? null
-                            : const Icon(Icons.notes),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: actionButtonSpacing,
+                          children: [
+                            if (activity.notes.isNotEmpty)
+                              const Icon(Icons.notes),
+                            EditButton(
+                              record: 'activity',
+                              onPressed: () => onEdit(activity),
+                            ),
+                          ],
+                        ),
                         onTap: () => showActivityDetails(context, activity),
                       ),
                     );

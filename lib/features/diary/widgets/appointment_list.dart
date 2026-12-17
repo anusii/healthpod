@@ -16,6 +16,7 @@ import 'package:healthpod/widgets/action_buttons.dart';
 
 import '../models/appointment.dart';
 import 'appointment_details_dialog.dart';
+import 'copy_to_activity_button.dart';
 
 /// The list below the calendar. Shows a busy indicator while [loading]; then,
 /// when [items] is filtered to a day (see [filtering]), that day's
@@ -133,6 +134,8 @@ class AppointmentList extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           spacing: actionButtonSpacing,
                           children: [
+                            CopyToActivityButton(appointment: appointment),
+
                             // Editing the note/description is allowed for any
                             // appointment, including past ones.
                             EditButton(

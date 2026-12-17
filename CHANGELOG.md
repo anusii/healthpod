@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Activity edit and tags, copy appointments to Activity [2.0.5 20261217 gjw]
 + Home: Plan below Appointments and Profile, no transport [2.0.4 20261217 gjw]
 + Save without asking where, moving device saves to Pod [2.0.3 20261208 gjw]
 + Activity diary on Home: when, what, where and notes [2.0.2 20261208 gjw]
