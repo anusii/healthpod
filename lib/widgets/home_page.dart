@@ -64,113 +64,46 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Center(
-          child: Column(
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 16),
-              const ManagePlan(),
-              const SizedBox(height: 16),
-              const AppointmentCard(),
-              const SizedBox(height: 16),
-              ProfileDetails(
-                key: _personalDetailsKey,
-                showEditButton: true,
-                onEditPressed: () {},
-                onDataChanged: _refreshPersonalDetails,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  // 20261217 gjw Cap the Appointments and Profile cards at 320 so the pair
+  // sits side by side in an 800 wide window, wrapping under each other when
+  // narrower, with the Plan below them.
 
-  Widget _buildGridItem(int index) {
-    final List<Widget> gridItems = [
-      const ManagePlan(),
-      const AppointmentCard(),
-      ProfileDetails(
-        key: _personalDetailsKey,
-        showEditButton: true,
-        onEditPressed: () {},
-        onDataChanged: _refreshPersonalDetails,
-      ),
-    ];
-
-    // Return the widget directly without any constraints to preserve natural sizing.
-    return gridItems[index];
-  }
-
-  Widget _buildDesktopLayout(BuildContext context, double maxWidth) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            _buildHeader(context),
-            const SizedBox(height: 24),
-
-            // Replace GridView with a more flexible layout that respects natural heights.
-            if (maxWidth < 1200)
-              // Two column layout.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // First column.
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildGridItem(0),
-                        const SizedBox(height: 24),
-                        _buildGridItem(1),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 24),
-
-                  // Second column - Profile Details.
-                  Expanded(child: _buildGridItem(2)),
-                ],
-              )
-            else
-              // Three column layout.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // First column.
-                  Expanded(child: _buildGridItem(0)),
-                  const SizedBox(width: 24),
-
-                  // Second column.
-                  Expanded(child: _buildGridItem(1)),
-                  const SizedBox(width: 24),
-
-                  // Third column - Profile Details.
-                  Expanded(child: _buildGridItem(2)),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _card(Widget child) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return constraints.maxWidth < 800
-              ? _buildMobileLayout(context)
-              : _buildDesktopLayout(context, constraints.maxWidth);
-        },
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildHeader(context),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                _card(const AppointmentCard()),
+                _card(
+                  ProfileDetails(
+                    key: _personalDetailsKey,
+                    showEditButton: true,
+                    onEditPressed: () {},
+                    onDataChanged: _refreshPersonalDetails,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const ManagePlan(),
+          ],
+        ),
       ),
     );
   }

@@ -32,7 +32,6 @@ import 'package:healthpod/features/diary/models/appointment.dart';
 import 'package:healthpod/features/diary/service.dart';
 import 'package:healthpod/features/home/service/components/dialogs/appointment_management_dialog.dart';
 import 'package:healthpod/features/home/service/components/widgets/appointment_info_display.dart';
-import 'package:healthpod/features/home/service/components/widgets/transport_info_widget.dart';
 import 'package:healthpod/theme/card_style.dart';
 
 /// A widget that displays both next appointment details and appointment summary.
@@ -63,22 +62,6 @@ class _AppointmentCardState extends State<AppointmentCard> {
   // Location where the appointment will take place.
 
   String location = 'Gurriny Yealamucka';
-
-  // Flag indicating if transport assistance is needed.
-
-  bool needsTransport = true;
-
-  // Phone number to call for transport assistance.
-
-  String transportPhone = '(01) 2345 6789';
-
-  // Additional note about transport service availability.
-
-  String transportNote = '(only during office hours)';
-
-  // Flag indicating if clinic bus service is available.
-
-  bool useClinicBus = true;
 
   // List of all upcoming appointments with their details.
 
@@ -195,13 +178,6 @@ Add, change or remove your appointments.
             AppointmentInfoDisplay(
               appointment: appointments.first,
               subtitle: subtitle,
-            ),
-            const SizedBox(height: 16),
-            TransportInfoWidget(
-              useClinicBus: useClinicBus,
-              needsTransport: needsTransport,
-              transportPhone: transportPhone,
-              transportNote: transportNote,
             ),
           ],
         ],
