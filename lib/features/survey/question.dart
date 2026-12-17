@@ -70,6 +70,10 @@ class HealthSurveyQuestion {
 
   final bool showTime;
 
+  // Whether a text answer is markdown, edited with a preview.
+
+  final bool isMarkdown;
+
   /// Creates a new [HealthSurveyQuestion] instance.
   ///
   /// [question] is the text displayed to users.
@@ -82,6 +86,7 @@ class HealthSurveyQuestion {
   /// [isRequired] indicates if the question must be answered.
   /// [allowFutureDate] indicates if future dates are allowed in date/datetime inputs.
   /// [showTime] indicates if time picker should be shown for datetime inputs.
+  /// [isMarkdown] indicates if a text answer is markdown, with a preview.
 
   HealthSurveyQuestion({
     required this.question,
@@ -94,6 +99,7 @@ class HealthSurveyQuestion {
     this.isRequired = true,
     this.allowFutureDate = false,
     this.showTime = false,
+    this.isMarkdown = false,
   }) : assert(
           type != HealthDataType.categorical ||
               (options != null && options.isNotEmpty),

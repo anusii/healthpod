@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Add Activity notes in the Emacs editor with a corner preview [2.0.7 20261218 gjw]
 + Emacs editor with markdown preview for notes [2.0.6 20261218 gjw]
 + Activity edit and tags, copy appointments to Activity [2.0.5 20261217 gjw]
 + Home: Plan below Appointments and Profile, no transport [2.0.4 20261217 gjw]

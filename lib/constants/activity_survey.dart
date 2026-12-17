@@ -75,6 +75,7 @@ class ActivitySurveyConstants {
       fieldName: fieldNotes,
       type: HealthDataType.text,
       isRequired: false,
+      isMarkdown: true,
     ),
   ];
 }

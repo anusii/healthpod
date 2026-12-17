@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:healthpod/features/survey/form_state.dart';
 import 'package:healthpod/features/survey/question.dart';
 import 'package:healthpod/features/survey/utils/validator.dart';
+import 'package:healthpod/widgets/markdown_notes_field.dart';
 
 /// A widget for text input in a health survey form.
 ///
@@ -59,6 +60,43 @@ class HealthSurveyTextInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final decoration = InputDecoration(
+      hintText: 'Enter your response',
+
+      // Displays unit if applicable.
+      suffixText: question.unit,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+      filled: true,
+      fillColor: theme.colorScheme.surface,
+      contentPadding: const EdgeInsets.all(12),
+    );
+
+    // 20261218 gjw A markdown answer is edited in the Emacs-keyed editor with
+    // a preview toggle, in the form's notes controller, which reset() clears.
+    // The editor is not a form field itself, so a FormField validates and
+    // saves its text.
+
+    if (question.isMarkdown) {
+      final notes = controller.notesController;
+      return FormField<String>(
+        validator: (_) =>
+            HealthSurveyValidator.validateTextInput(notes.text, question),
+        onSaved: (_) =>
+            controller.updateResponse(question.fieldName, notes.text),
+        builder: (field) => MarkdownNotesField(
+          controller: notes,
+          focusNode: controller.focusNodes[index][0],
+          minLines: 3,
+
+          // Leaves room on the right for the preview toggle.
+          decoration: decoration.copyWith(
+            errorText: field.errorText,
+            contentPadding: const EdgeInsets.fromLTRB(12, 12, 44, 12),
+          ),
+        ),
+      );
+    }
+
     return TextFormField(
       // Sets focus for this input field.
       focusNode: controller.focusNodes[index][0],
@@ -69,16 +107,7 @@ class HealthSurveyTextInput extends StatelessWidget {
 
       style: theme.textTheme.bodyLarge,
 
-      decoration: InputDecoration(
-        hintText: 'Enter your response',
-
-        // Displays unit if applicable.
-        suffixText: question.unit,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        filled: true,
-        fillColor: theme.colorScheme.surface,
-        contentPadding: const EdgeInsets.all(12),
-      ),
+      decoration: decoration,
 
       // Validates the text input using predefined validation logic.
       validator: (value) =>
