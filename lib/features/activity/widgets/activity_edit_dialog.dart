@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
+import 'package:healthpod/widgets/markdown_notes_field.dart';
 import 'package:healthpod/widgets/tag_editor.dart';
 
 /// Shows a dialog for changing an [activity]'s when, what, where, notes and
@@ -135,12 +136,7 @@ class _ActivityEditDialogState extends State<ActivityEditDialog> {
                 controller: _location,
                 decoration: _decoration('Where'),
               ),
-              TextField(
-                controller: _notes,
-                decoration: _decoration('Notes'),
-                minLines: 4,
-                maxLines: 12,
-              ),
+              MarkdownNotesField(controller: _notes, label: 'Notes'),
               TagEditor(
                 tags: _tags,
                 suggestions: widget.tags,

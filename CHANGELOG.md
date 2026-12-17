@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Emacs editor with markdown preview for notes [2.0.6 20261218 gjw]
 + Activity edit and tags, copy appointments to Activity [2.0.5 20261217 gjw]
 + Home: Plan below Appointments and Profile, no transport [2.0.4 20261217 gjw]
 + Save without asking where, moving device saves to Pod [2.0.3 20261208 gjw]

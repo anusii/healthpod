@@ -28,6 +28,8 @@ library;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:healthpod/widgets/markdown_notes_field.dart';
+
 import '../models/appointment.dart';
 
 /// A dialog widget for adding or editing appointments.
@@ -147,13 +149,10 @@ class _AppointmentDialogState extends State<AppointmentDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              TextField(
+              MarkdownNotesField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 3,
+                label: 'Description',
+                minLines: 3,
               ),
               const SizedBox(height: 16),
               Row(

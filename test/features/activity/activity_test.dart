@@ -21,6 +21,7 @@
 
 library;
 
+import 'package:emacs_text_field/emacs_text_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,12 +182,17 @@ void main() {
         tester.widget<TextButton>(find.widgetWithText(TextButton, 'Save'));
 
     testWidgets('Save is disabled until a change is made', (tester) async {
+      final notes = find.descendant(
+        of: find.byType(EmacsTextField),
+        matching: find.byType(TextField),
+      );
+
       await pump(tester);
       expect(save(tester).onPressed, isNull);
-      await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Good');
+      await tester.enterText(notes, 'Good');
       await tester.pump();
       expect(save(tester).onPressed, isNotNull);
-      await tester.enterText(find.widgetWithText(TextField, 'Notes'), '');
+      await tester.enterText(notes, '');
       await tester.pump();
       expect(save(tester).onPressed, isNull);
     });

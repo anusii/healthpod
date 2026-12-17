@@ -1,7 +1,7 @@
 name: healthpod
 description: "Private and Secure Storage of Health data in your Solid Pod."
 publish_to: "none"
-version: 2.0.5+35
+version: 2.0.6+36
 
 environment:
   sdk: ">=3.2.3 <4.0.0"
@@ -20,6 +20,7 @@ dependencies:
   flutter:
     sdk: flutter
   csv: ^6.0.0
+  emacs_text_field: ^2.0.0
   file_picker: ^13.1.0
   fl_chart: ^1.0.0
   flutter_markdown_plus: ^1.0.5
