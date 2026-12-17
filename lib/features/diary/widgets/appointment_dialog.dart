@@ -151,7 +151,11 @@ class _AppointmentDialogState extends State<AppointmentDialog> {
               const SizedBox(height: 16),
               MarkdownNotesField(
                 controller: _descriptionController,
-                label: 'Description',
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
                 minLines: 3,
               ),
               const SizedBox(height: 16),

@@ -33,13 +33,12 @@ import 'package:healthpod/widgets/legacy_material.dart';
 
 /// A markdown field editing [controller]'s text with an [EmacsTextField], and
 /// a button that toggles to a rendered preview, as diarypod's entry notes do.
-/// With a [label] the button sits beside it above the field; without one it
-/// sits in the field's top right corner, so the field keeps its own size. The
-/// preview is drawn in the same [decoration] as the editor.
+/// The button sits in the field's top right corner, so the field keeps its
+/// own size; a [decoration] without its own padding gets room on the right
+/// for it. The preview is drawn in the same decoration as the editor.
 
 class MarkdownNotesField extends StatefulWidget {
   final TextEditingController controller;
-  final String? label;
   final FocusNode? focusNode;
   final InputDecoration decoration;
   final int minLines;
@@ -47,7 +46,6 @@ class MarkdownNotesField extends StatefulWidget {
   const MarkdownNotesField({
     super.key,
     required this.controller,
-    this.label,
     this.focusNode,
     this.decoration = const InputDecoration(
       border: OutlineInputBorder(),
@@ -66,6 +64,12 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
 
   void _toggle() => setState(() => _preview = !_preview);
 
+  InputDecoration get _decoration => widget.decoration.contentPadding != null
+      ? widget.decoration
+      : widget.decoration.copyWith(
+          contentPadding: const EdgeInsets.fromLTRB(12, 16, 44, 16),
+        );
+
   Widget _previewBox(ColorScheme cs) {
     final text = widget.controller.text;
 
@@ -73,7 +77,7 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
     // preview is no shorter than the editor it replaces.
 
     return InputDecorator(
-      decoration: widget.decoration,
+      decoration: _decoration,
       isEmpty: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: 24.0 * widget.minLines),
@@ -102,10 +106,6 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
   }
 
   Widget _toggleButton() {
-    final icon = Icon(
-      _preview ? Icons.edit_outlined : Icons.preview_outlined,
-      size: 16,
-    );
     return MarkdownTooltip(
       message: _preview
           ? '''
@@ -123,55 +123,30 @@ Show the text rendered from markdown: headings, lists, **bold**,
 *italics* and links.
 
 ''',
-      child: widget.label == null
-          ? IconButton(
-              onPressed: _toggle,
-              icon: icon,
-              visualDensity: VisualDensity.compact,
-            )
-          : TextButton.icon(
-              onPressed: _toggle,
-              icon: icon,
-              label: Text(_preview ? 'Edit' : 'Preview'),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
+      child: IconButton(
+        onPressed: _toggle,
+        icon: Icon(
+          _preview ? Icons.edit_outlined : Icons.preview_outlined,
+          size: 16,
+        ),
+        visualDensity: VisualDensity.compact,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final body = _preview
-        ? _previewBox(theme.colorScheme)
-        : EmacsTextField(
-            controller: widget.controller,
-            focusNode: widget.focusNode,
-            minLines: widget.minLines,
-            decoration: widget.decoration,
-          );
-    final label = widget.label;
-    if (label == null) {
-      return Stack(
-        children: [
-          body,
-          Positioned(top: 4, right: 4, child: _toggleButton()),
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+    return Stack(
       children: [
-        Row(
-          children: [
-            Text(label, style: theme.textTheme.labelLarge),
-            const Spacer(),
-            _toggleButton(),
-          ],
-        ),
-        body,
+        _preview
+            ? _previewBox(Theme.of(context).colorScheme)
+            : EmacsTextField(
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                minLines: widget.minLines,
+                decoration: _decoration,
+              ),
+        Positioned(top: 4, right: 4, child: _toggleButton()),
       ],
     );
   }

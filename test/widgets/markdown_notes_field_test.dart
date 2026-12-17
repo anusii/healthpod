@@ -38,7 +38,6 @@ Future<void> pumpField(WidgetTester tester, String text) async {
       home: Scaffold(
         body: MarkdownNotesField(
           controller: TextEditingController(text: text),
-          label: 'Notes',
         ),
       ),
     ),
@@ -51,23 +50,23 @@ Future<void> pumpField(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('starts in the editor with a Preview button', (tester) async {
+  testWidgets('starts in the editor with a preview icon', (tester) async {
     await pumpField(tester, '**Walk**');
 
     expect(find.byType(EmacsTextField), findsOneWidget);
-    expect(find.text('Preview'), findsOneWidget);
+    expect(find.byIcon(Icons.preview_outlined), findsOneWidget);
     expect(find.byType(MarkdownBody), findsNothing);
   });
 
-  testWidgets('Preview renders the markdown, Edit returns', (tester) async {
+  testWidgets('the icon toggles to the preview and back', (tester) async {
     await pumpField(tester, '**Walk**');
 
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byIcon(Icons.preview_outlined));
     await tester.pumpAndSettle();
     expect(find.byType(MarkdownBody), findsOneWidget);
     expect(find.byType(EmacsTextField), findsNothing);
 
-    await tester.tap(find.text('Edit'));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     expect(find.byType(EmacsTextField), findsOneWidget);
   });
@@ -75,7 +74,7 @@ void main() {
   testWidgets('empty notes preview as nothing to preview', (tester) async {
     await pumpField(tester, '  ');
 
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byIcon(Icons.preview_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Nothing to preview.'), findsOneWidget);
   });

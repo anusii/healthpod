@@ -136,7 +136,10 @@ class _ActivityEditDialogState extends State<ActivityEditDialog> {
                 controller: _location,
                 decoration: _decoration('Where'),
               ),
-              MarkdownNotesField(controller: _notes, label: 'Notes'),
+              MarkdownNotesField(
+                controller: _notes,
+                decoration: _decoration('Notes'),
+              ),
               TagEditor(
                 tags: _tags,
                 suggestions: widget.tags,
