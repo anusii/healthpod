@@ -85,65 +85,78 @@ void main() {
   group('ActivityList', () {
     Future<void> pump(
       WidgetTester tester, {
-      DateTime? selectedDay,
       List<Activity> items = const [],
-      VoidCallback? onShowMonth,
       ValueChanged<Activity>? onEdit,
-    }) =>
-        tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ActivityList(
-                loading: false,
-                monthName: 'December',
-                selectedDay: selectedDay,
-                items: items,
-                onShowMonth: onShowMonth ?? () {},
-                onEdit: onEdit ?? (_) {},
-              ),
+      double width = 800,
+    }) {
+      tester.view.physicalSize = Size(width, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ActivityList(
+              loading: false,
+              items: items,
+              onEdit: onEdit ?? (_) {},
             ),
           ),
-        );
+        ),
+      );
+    }
 
-    testWidgets('shows the month heading and empty message', (tester) async {
+    final walk = Activity(
+      date: DateTime(2026, 12, 7, 9, 30),
+      title: 'Walk',
+      location: 'Lake',
+    );
+    final swim = Activity(date: DateTime(2026, 11, 20, 7), title: 'Swim');
+    final gym = Activity(date: DateTime(2026, 12, 15, 18), title: 'Gym');
+
+    testWidgets('shows an empty message', (tester) async {
       await pump(tester);
-      expect(find.text('Activities in December'), findsOneWidget);
-      expect(find.text('No activities in December.'), findsOneWidget);
-      expect(find.text('Show month'), findsNothing);
+      expect(
+        find.text('No activities yet. Add one from the Add pop up.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('lists an activity with its time and location', (
+    testWidgets('lists the most recent first under month headings', (
       tester,
     ) async {
-      await pump(
-        tester,
-        items: [
-          Activity(
-            date: DateTime(2026, 12, 7, 9, 30),
-            title: 'Walk',
-            location: 'Lake',
-          ),
-        ],
-      );
-      expect(find.text('Walk'), findsOneWidget);
-      expect(find.text('7 Dec, 9:30 AM · Lake'), findsOneWidget);
+      await pump(tester, items: [swim, walk, gym]);
+      final order = [
+        'December 2026 Activities',
+        'Gym',
+        'Walk',
+        'November 2026 Activities',
+        'Swim',
+      ].map((t) => tester.getTopLeft(find.text(t)).dy).toList();
+      expect(order, [...order]..sort());
     });
 
-    testWidgets('a selected day offers Show month', (tester) async {
-      var shown = false;
-      await pump(
-        tester,
-        selectedDay: DateTime(2026, 12, 7),
-        onShowMonth: () => shown = true,
-      );
-      expect(find.text('Activities on 7 Dec'), findsOneWidget);
-      expect(find.text('No activities on this day.'), findsOneWidget);
-      await tester.tap(find.text('Show month'));
-      expect(shown, isTrue);
+    testWidgets('a wide window puts the date on the title line', (
+      tester,
+    ) async {
+      await pump(tester, items: [walk]);
+      final title = tester.getCenter(find.text('Walk'));
+      final when = tester.getCenter(find.text('Mon 7 Dec, 9:30 AM'));
+      expect(when.dy, closeTo(title.dy, 2));
+      expect(when.dx, greaterThan(title.dx));
+      expect(find.text('Lake'), findsOneWidget);
+    });
+
+    testWidgets('a narrow window puts the date on the next line', (
+      tester,
+    ) async {
+      await pump(tester, items: [walk], width: 400);
+      final title = tester.getTopLeft(find.text('Walk'));
+      final when = tester.getTopLeft(find.text('Mon 7 Dec, 9:30 AM'));
+      expect(when.dy, greaterThan(title.dy));
     });
 
     testWidgets('Edit passes the activity to onEdit', (tester) async {
-      final walk = Activity(date: DateTime(2026, 12, 7, 9, 30), title: 'Walk');
       Activity? edited;
       await pump(tester, items: [walk], onEdit: (a) => edited = a);
       await tester.tap(find.byIcon(Icons.edit));

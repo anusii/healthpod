@@ -1,4 +1,4 @@
-/// Activity diary: a calendar of activities over the list for a month or day.
+/// Activity diary: every activity, most recent first, under month headings.
 ///
 /// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
@@ -23,19 +23,16 @@
 
 library;
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 import 'package:healthpod/dialogs/alert.dart';
 import 'package:healthpod/features/activity/models/activity.dart';
 import 'package:healthpod/features/activity/service.dart';
 import 'package:healthpod/features/activity/widgets/activity_edit_dialog.dart';
 import 'package:healthpod/features/activity/widgets/activity_list.dart';
-import 'package:healthpod/features/diary/widgets/month_year_selector.dart';
 
-/// The View page of the activity diary, laid out as the appointments calendar
-/// is. Activities are added from the **Add** pop up and removed from the
+/// The View page of the activity diary: a scrolling list of every activity,
+/// the most recent first, under a heading for each month. Activities are added from the **Add** pop up and removed from the
 /// **Data** pop up. Each can be edited here, such as to record the outcome of
 /// an appointment copied in from the appointments calendar.
 
@@ -47,11 +44,6 @@ class ActivityTab extends StatefulWidget {
 }
 
 class _ActivityTabState extends State<ActivityTab> {
-  DateTime _focusedDay = DateTime.now();
-
-  /// The day the list is filtered to, or null to list the whole month.
-
-  DateTime? _selectedDay;
   List<Activity> _activities = [];
   bool _loading = true;
 
@@ -90,93 +82,12 @@ class _ActivityTabState extends State<ActivityTab> {
     await _loadActivities();
   }
 
-  List<Activity> _activitiesForDay(DateTime day) =>
-      _activities.where((a) => isSameDay(a.date, day)).toList();
-
-  List<Activity> _activitiesForMonth() => _activities
-      .where(
-        (a) =>
-            a.date.year == _focusedDay.year &&
-            a.date.month == _focusedDay.month,
-      )
-      .toList();
-
-  // Tapping the already-selected day clears the filter so the whole month is
-  // listed again.
-
-  void _onDaySelected(DateTime selectedDay, DateTime focusedDay) {
-    setState(() {
-      _selectedDay = isSameDay(_selectedDay, selectedDay) ? null : selectedDay;
-      _focusedDay = focusedDay;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        MonthYearSelector(
-          focusedDay: _focusedDay,
-          onMonthChanged: (m) => setState(() {
-            _focusedDay = DateTime(_focusedDay.year, m, _focusedDay.day);
-          }),
-          onYearChanged: (y) => setState(() {
-            _focusedDay = DateTime(y, _focusedDay.month, _focusedDay.day);
-          }),
-
-          // Step to the 1st so a 31st never rolls over a short month.
-
-          onMonthStep: (step) => setState(() {
-            _focusedDay = DateTime(_focusedDay.year, _focusedDay.month + step);
-          }),
-          onToday: () => setState(() {
-            _focusedDay = DateTime.now();
-            _selectedDay = null;
-          }),
-        ),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: TableCalendar<Activity>(
-              firstDay: DateTime.utc(MonthYearSelector.firstYear, 1, 1),
-              lastDay: DateTime.utc(MonthYearSelector.lastYear, 12, 31),
-              focusedDay: _focusedDay,
-              rowHeight: 38,
-              daysOfWeekHeight: 20,
-              headerVisible: false,
-              availableCalendarFormats: const {CalendarFormat.month: 'Month'},
-              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-              eventLoader: _activitiesForDay,
-              onDaySelected: _onDaySelected,
-              onPageChanged: (focusedDay) {
-                setState(() => _focusedDay = focusedDay);
-              },
-              calendarStyle: CalendarStyle(
-                markersMaxCount: 1,
-                markerSize: 8,
-                cellMargin: const EdgeInsets.all(4),
-                markerDecoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: ActivityList(
-            loading: _loading,
-            monthName: DateFormat('MMMM').format(_focusedDay),
-            selectedDay: _selectedDay,
-            items: _selectedDay != null
-                ? _activitiesForDay(_selectedDay!)
-                : _activitiesForMonth(),
-            onShowMonth: () => setState(() => _selectedDay = null),
-            onEdit: _editActivity,
-          ),
-        ),
-      ],
+    return ActivityList(
+      loading: _loading,
+      items: _activities,
+      onEdit: _editActivity,
     );
   }
 }

@@ -1,4 +1,4 @@
-/// Activity list (busy / month / day) for the activity calendar.
+/// Activity list: every activity, most recent first, under month headings.
 ///
 /// Copyright (C) 2026, Software Innovation Institute, ANU.
 ///
@@ -27,52 +27,51 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:healthpod/features/activity/models/activity.dart';
-import 'package:healthpod/features/activity/widgets/activity_details_dialog.dart';
-import 'package:healthpod/widgets/action_buttons.dart';
-import 'package:healthpod/widgets/on_device_marker.dart';
+import 'package:healthpod/features/activity/widgets/activity_card.dart';
 
-/// The list below the calendar, as for appointments. Shows a busy indicator
-/// while [loading]; then, when a [selectedDay] is set, that day's activities,
-/// otherwise every activity in the month.
+/// The scrolling list of [items], the most recent first, under a heading such
+/// as "December 2026 Activities" for each month. Shows a busy indicator while
+/// [loading].
 
 class ActivityList extends StatelessWidget {
   const ActivityList({
     super.key,
     required this.loading,
-    required this.monthName,
-    required this.selectedDay,
     required this.items,
-    required this.onShowMonth,
     required this.onEdit,
   });
 
   final bool loading;
-  final String monthName;
-  final DateTime? selectedDay;
   final List<Activity> items;
-  final VoidCallback onShowMonth;
   final ValueChanged<Activity> onEdit;
 
-  // 20261217 gjw A small pill for a tag, as todopod shows a task's tags.
+  /// A window at least this wide puts each date on its activity's title line.
 
-  Widget _tagChip(BuildContext context, String tag) {
-    final scheme = Theme.of(context).colorScheme;
+  static const wideWidth = 600.0;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        tag,
-        style: TextStyle(
-          fontSize: 11,
-          color: scheme.onSecondaryContainer,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
+  /// The month headings and activity cards, in order, as list rows.
+
+  List<Widget> _rows(BuildContext context, bool wide) {
+    final sorted = [...items]..sort((a, b) => b.date.compareTo(a.date));
+    final rows = <Widget>[];
+    DateTime? month;
+    for (final activity in sorted) {
+      final date = activity.date;
+      if (month?.year != date.year || month?.month != date.month) {
+        month = date;
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
+              '${DateFormat('MMMM yyyy').format(date)} Activities',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        );
+      }
+      rows.add(ActivityCard(activity: activity, wide: wide, onEdit: onEdit));
+    }
+    return rows;
   }
 
   @override
@@ -90,100 +89,26 @@ class ActivityList extends StatelessWidget {
       );
     }
 
-    final day = selectedDay;
-    final heading = day != null
-        ? 'Activities on ${DateFormat('d MMM').format(day)}'
-        : 'Activities in $monthName';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  heading,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              if (day != null)
-                TextButton.icon(
-                  icon: const Icon(Icons.clear, size: 18),
-                  label: const Text('Show month'),
-                  onPressed: onShowMonth,
-                ),
-            ],
+    if (items.isEmpty) {
+      return Center(
+        child: Text(
+          'No activities yet. Add one from the Add pop up.',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        Expanded(
-          child: items.isEmpty
-              ? Center(
-                  child: Text(
-                    day != null
-                        ? 'No activities on this day.'
-                        : 'No activities in $monthName.',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final activity = items[index];
-                    final when = DateFormat('d MMM, h:mm a').format(
-                      activity.date,
-                    );
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      child: ListTile(
-                        leading:
-                            activity.isLocal ? const OnDeviceMarker() : null,
-                        title: Text(activity.title),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 4,
-                          children: [
-                            Text(
-                              activity.location.isEmpty
-                                  ? when
-                                  : '$when · ${activity.location}',
-                            ),
-                            if (activity.tags.isNotEmpty)
-                              Wrap(
-                                spacing: 4,
-                                runSpacing: 4,
-                                children: [
-                                  for (final tag in activity.tags)
-                                    _tagChip(context, tag),
-                                ],
-                              ),
-                          ],
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: actionButtonSpacing,
-                          children: [
-                            if (activity.notes.isNotEmpty)
-                              const Icon(Icons.notes),
-                            EditButton(
-                              record: 'activity',
-                              onPressed: () => onEdit(activity),
-                            ),
-                          ],
-                        ),
-                        onTap: () => showActivityDetails(context, activity),
-                      ),
-                    );
-                  },
-                ),
-        ),
-      ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final rows = _rows(context, constraints.maxWidth >= wideWidth);
+        return ListView.builder(
+          padding: const EdgeInsets.only(bottom: 16),
+          itemCount: rows.length,
+          itemBuilder: (_, index) => rows[index],
+        );
+      },
     );
   }
 }
