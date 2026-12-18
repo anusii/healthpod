@@ -128,6 +128,15 @@ class _BPLocalAnalyseDialogState extends State<BPLocalAnalyseDialog> {
         );
         _token.check();
         _finish('Local analysis', outcome.message);
+      } on BPSecurityKeyUnavailableException {
+        // Dismissing the key prompt ends this workflow without a result or
+        // error. Remove only our route, never a newer page above it.
+        if (mounted) {
+          final route = ModalRoute.of(context);
+          if (route != null && route.isActive) {
+            route.navigator?.removeRoute(route);
+          }
+        }
       } on LocalAnalysisCancelled {
         _finish(
           'Local analysis cancelled',

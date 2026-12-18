@@ -61,6 +61,10 @@ Future<LocalAnalysisOutcome> runLocalAnalysis({
           report.records.isEmpty) {
         throw StateError('No readable records');
       }
+    } on BPSecurityKeyUnavailableException {
+      // Preserve this silent stop instead of converting it to a read failure.
+      // The outer finally releases the run without calculation or storage.
+      rethrow;
     } on BPPodUnavailableException {
       rethrow;
     } catch (_) {

@@ -35,6 +35,99 @@ const report =
     BPReadReport(['{"systolic":120,"diastolic":80,"heart_rate":60}'], 0, 0);
 
 void main() {
+  test(
+      'key dismissal preserves history and cache, releases run and allows retry',
+      () async {
+    final pod = MemoryLocalModelPod();
+    final access = testLocalAccess(pod: pod);
+    var calculations = 0;
+    var saving = 0;
+    var dismissKey = false;
+    Future<LocalAnalysisOutcome> run() => runLocalAnalysis(
+          access: access,
+          token: LocalAnalysisCancellation(),
+          read: (_) async {
+            if (dismissKey) throw const BPSecurityKeyUnavailableException();
+            return report;
+          },
+          analyse: (records) {
+            calculations++;
+            return summariseLocalBP(records);
+          },
+          onSaving: () => saving++,
+        );
+    final first = await run();
+    final files = Map<String, String>.of(pod.files);
+    dismissKey = true;
+    await expectLater(run(), throwsA(isA<BPSecurityKeyUnavailableException>()));
+    expect(calculations, 1);
+    expect(saving, 1);
+    expect(pod.writes, 1);
+    expect(pod.files, files);
+    expect(
+      access.cache.latest('https://synthetic.invalid/alice'),
+      same(first.model),
+    );
+
+    dismissKey = false;
+    final retry = await run();
+    expect(retry.saved, isTrue);
+    expect(calculations, 2);
+    expect(saving, 2);
+    expect(pod.writes, 2);
+    expect(pod.files, hasLength(2));
+    expect(
+      access.cache.latest('https://synthetic.invalid/alice'),
+      same(retry.model),
+    );
+  });
+
+  for (final hasKey in [false, true]) {
+    test('operation cancellation during key prompt (usable key: $hasKey)',
+        () async {
+      final pod = MemoryLocalModelPod();
+      final access = testLocalAccess(pod: pod);
+      final token = LocalAnalysisCancellation();
+      final key = Completer<bool>();
+      final started = Completer<void>();
+      var calculations = 0;
+      var saving = 0;
+      final run = runLocalAnalysis(
+        access: access,
+        token: token,
+        read: (_) async {
+          started.complete();
+          if (!await key.future) {
+            throw const BPSecurityKeyUnavailableException();
+          }
+          return report;
+        },
+        analyse: (records) {
+          calculations++;
+          return summariseLocalBP(records);
+        },
+        onSaving: () => saving++,
+      );
+      final done = expectLater(
+        run,
+        throwsA(
+          hasKey
+              ? isA<LocalAnalysisCancelled>()
+              : isA<BPSecurityKeyUnavailableException>(),
+        ),
+      );
+      await started.future;
+      token.cancel();
+      key.complete(hasKey);
+      await done;
+      expect(calculations, 0);
+      expect(saving, 0);
+      expect(pod.writes, 0);
+      expect(pod.files, isEmpty);
+      expect(access.cache.latest('https://synthetic.invalid/alice'), isNull);
+    });
+  }
+
   test('partially successful save is unconfirmed and can be found in history',
       () async {
     final pod = MemoryLocalModelPod()..failAfterWrite = true;
