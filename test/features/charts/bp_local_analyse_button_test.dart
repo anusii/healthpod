@@ -21,6 +21,7 @@
 
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +106,168 @@ void main() {
     await tester.tap(find.byTooltip('Local Analyse'));
     await tester.pumpAndSettle();
   }
+
+  for (final dismissWithCancel in [true, false]) {
+    testWidgets(
+        'key prompt ${dismissWithCancel ? 'cancel' : 'dismissal'} stops reads and allows retry',
+        (tester) async {
+      final reads = <String>[];
+      var analyses = 0;
+      var prompts = 0;
+      await showButton(
+        tester,
+        BPLocalAnalyseButton(
+          loadRecords: (context) => BPEditorService().loadDecryptedRecords(
+            context,
+            checkLogin: () async => true,
+            listFiles: () async => ['synthetic.json.enc.ttl', 'notes.txt'],
+            // Reproduce solidui's contract: false after dismissal without
+            // a key, true after successful key entry. No real keys or Pod.
+            requestKey: (context, _) async {
+              prompts++;
+              return await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Test security key prompt'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('Submit'),
+                        ),
+                      ],
+                    ),
+                  ) ??
+                  false;
+            },
+            readRecord: (path) async {
+              reads.add(path);
+              return '{"systolic":120,"diastolic":80,"heart_rate":60}';
+            },
+          ),
+          analyse: (records) {
+            analyses++;
+            return summariseLocalBP(records);
+          },
+        ),
+      );
+      expect(reads, isEmpty);
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNull,
+      );
+      if (dismissWithCancel) {
+        await tester.tap(find.text('Cancel'));
+      } else {
+        await tester.tapAt(const Offset(5, 5));
+      }
+      await tester.pumpAndSettle();
+
+      expect(reads, isEmpty);
+      expect(analyses, 0);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Local analysis'), findsNothing);
+      expect(find.text('Local analysis unavailable'), findsNothing);
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNotNull,
+      );
+
+      await tester.tap(find.byTooltip('Local Analyse'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit'));
+      await tester.pumpAndSettle();
+      expect(prompts, 2);
+      expect(reads, ['blood_pressure/synthetic.json.enc.ttl']);
+      expect(analyses, 1);
+      expect(
+        find.textContaining('Systolic: 120.0 mmHg (1 valid)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNotNull,
+      );
+    });
+  }
+
+  testWidgets('key dismissal after disposal does not read or update the UI',
+      (tester) async {
+    final key = Completer<bool>();
+    var reads = 0;
+    await showButton(
+      tester,
+      BPLocalAnalyseButton(
+        loadRecords: (context) => BPEditorService().loadDecryptedRecords(
+          context,
+          checkLogin: () async => true,
+          listFiles: () async => ['synthetic.json.enc.ttl'],
+          requestKey: (_, __) => key.future,
+          readRecord: (_) async {
+            reads++;
+            return '{}';
+          },
+        ),
+      ),
+    );
+    await tester.pumpWidget(const SizedBox());
+    key.complete(false);
+    await tester.pumpAndSettle();
+    expect(reads, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'a genuine read failure after key acceptance still shows an error',
+      (tester) async {
+    var reads = 0;
+    await showButton(
+      tester,
+      BPLocalAnalyseButton(
+        loadRecords: (context) => BPEditorService().loadDecryptedRecords(
+          context,
+          checkLogin: () async => true,
+          listFiles: () async => ['synthetic.json.enc.ttl'],
+          requestKey: (_, __) async => true,
+          readRecord: (_) async {
+            reads++;
+            throw StateError('Synthetic read failure');
+          },
+        ),
+      ),
+    );
+    expect(reads, 1);
+    expect(
+      find.textContaining('Could not read your blood pressure records'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+      'an empty Pod does not request a key and still shows empty results',
+      (tester) async {
+    await showButton(
+      tester,
+      BPLocalAnalyseButton(
+        loadRecords: (context) => BPEditorService().loadDecryptedRecords(
+          context,
+          checkLogin: () async => true,
+          listFiles: () async => [],
+          requestKey: (_, __) async => fail('An empty Pod needs no key prompt'),
+          readRecord: (_) async => fail('An empty Pod has no observations'),
+        ),
+      ),
+    );
+    expect(
+      find.textContaining('Valid blood pressure records: 0'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('runs Dart statistics and combines skipped counts',
       (tester) async {

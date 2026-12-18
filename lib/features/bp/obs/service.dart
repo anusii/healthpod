@@ -49,6 +49,11 @@ class BPPodUnavailableException implements Exception {
   const BPPodUnavailableException();
 }
 
+/// The security-key prompt finished without a usable key.
+class BPSecurityKeyUnavailableException implements Exception {
+  const BPSecurityKeyUnavailableException();
+}
+
 /// Decrypted JSON records and the number that could not be read or decoded.
 class BPReadReport {
   const BPReadReport(this.records, this.skipped, this.unreadable);
@@ -225,28 +230,45 @@ class BPEditorService {
   ///
   /// Missing timestamps and heart rates are accepted by the statistical core.
   /// Unlike the editor load, this never loads device files or offers deletion.
-  Future<BPReadReport> loadDecryptedRecords(BuildContext context) async {
-    if (!await isLoggedIn()) throw const BPPodUnavailableException();
+  /// Optional dependencies exercise the key gate without real Pod requests.
+  Future<BPReadReport> loadDecryptedRecords(
+    BuildContext context, {
+    Future<bool> Function()? checkLogin,
+    Future<List<String>> Function()? listFiles,
+    Future<bool> Function(BuildContext, Widget)? requestKey,
+    Future<String> Function(String)? readRecord,
+  }) async {
+    if (!await (checkLogin ?? isLoggedIn)()) {
+      throw const BPPodUnavailableException();
+    }
     if (!context.mounted) return const BPReadReport([], 0, 0);
 
-    final dirUrl = await getDirUrl(getFeaturePath(feature));
-    final resources = await getResourcesInContainer(dirUrl);
-    final files = resources.files.where((f) => f.endsWith('.enc.ttl')).toList();
+    final List<String> availableFiles;
+    if (listFiles != null) {
+      availableFiles = await listFiles();
+    } else {
+      final dirUrl = await getDirUrl(getFeaturePath(feature));
+      availableFiles = (await getResourcesInContainer(dirUrl)).files;
+    }
+    final files = availableFiles.where((f) => f.endsWith('.enc.ttl')).toList();
     if (files.isEmpty || !context.mounted) {
       return const BPReadReport([], 0, 0);
     }
 
-    await getKeyFromUserIfRequired(
+    final hasKey = await (requestKey ?? getKeyFromUserIfRequired)(
       context,
       const Text('Please enter your security key to access your health data'),
     );
+    // A dismissed prompt is not an empty dataset or a failed Pod read.
+    // Stop before scheduling any observation reads.
+    if (!hasKey) throw const BPSecurityKeyUnavailableException();
     if (!context.mounted) return const BPReadReport([], 0, 0);
 
     final contents = await mapWithConcurrency<String, String?>(
       files,
       (file) async {
         try {
-          return await readPod('$feature/$file');
+          return await (readRecord ?? readPod)('$feature/$file');
         } catch (_) {
           return null;
         }

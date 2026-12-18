@@ -52,6 +52,10 @@ class _BPLocalAnalyseButtonState extends State<BPLocalAnalyseButton> {
             report.records.isEmpty) {
           throw StateError('No records could be read');
         }
+      } on BPSecurityKeyUnavailableException {
+        // The user dismissed the key prompt (or no usable key is available).
+        // The outer finally restores the button so the user can retry.
+        return;
       } on BPPodUnavailableException {
         if (mounted) {
           await _show(
