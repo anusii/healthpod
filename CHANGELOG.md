@@ -30,9 +30,10 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Drop the unused web package, fix changelog line length [2.0.11 20261221 gjw]
 + Default profile menu with Refresh from Pod [2.0.10 20261221 gjw]
 + Activity as a list by month, most recent first, no calendar [2.0.9 20261218 gjw]
-+ Corner preview icon on Activity and appointment notes dialogs [2.0.8 20261218 gjw]
++ Corner preview icon on Activity and appointment notes [2.0.8 20261218 gjw]
 + Add Activity notes in the Emacs editor with a corner preview [2.0.7 20261218 gjw]
 + Emacs editor with markdown preview for notes [2.0.6 20261218 gjw]
 + Activity edit and tags, copy appointments to Activity [2.0.5 20261217 gjw]
