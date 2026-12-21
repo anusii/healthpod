@@ -260,9 +260,9 @@ upload_android:
 	@echo ''
 
 # 20261030 gjw The winget manifests for the Inno Setup installer that
-# `make ginstall` archived and uploaded under its versioned name. The
-# output is a folder to submit as a pull request to
-# microsoft/winget-pkgs.
+# `make ginstall` archived, after uploading it to the server under its
+# versioned name. The output is a folder to submit as a pull request
+# to microsoft/winget-pkgs.
 
 .PHONY: winget
 winget:
@@ -348,9 +348,12 @@ claude:
 update:
 	copier update --defaults
 
+# 20261221 gjw `bump` no longer runs `make prep` itself. The usual
+# sequence is `make prep` then `make bump`, so the checks ran twice. Run
+# `make prep` first.
+
 .PHONY: bump
 bump:
-	@make prep
 	@MESSAGE=$$(grep '^+.*\[' CHANGELOG.md | head -n 1 | sed 's/^+ //; s/ \[.*//'); \
 	VERSION=$$(grep '^+.*\[' CHANGELOG.md | head -n 1 | sed 's/.*\[//; s/ .*//'); \
 	if [ -z "$$MESSAGE" ]; then \

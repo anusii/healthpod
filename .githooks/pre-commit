@@ -21,5 +21,5 @@ printf "\e[32;1m%s\e[0m\n" 'Finished running dart format.'
 # is made is the previous commit's message, so it ran on the commit after
 # a bump and missed the bump itself. Nor is it needed: the snapcraft.yaml
 # from the fluttertmpl Copier template reads its version from
-# pubspec.yaml at build time, and `make bump` still runs `make versions`
-# through `make prep` for the README of a package.
+# pubspec.yaml at build time, and `make prep`, run before `make bump`,
+# still runs `make versions` for the README of a package.

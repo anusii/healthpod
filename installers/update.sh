@@ -469,14 +469,10 @@ if [[ "${status}" == "completed" ]]; then
 	echo  "Archive as installers/ARCHIVE/${APP}_${version}_windows_inno.exe"
 	mv ${fname} ARCHIVE/${APP}_${version}_windows_inno.exe
 
-	# 20261030 gjw A winget manifest pins the installer's SHA256, so
-	# it needs a URL whose file never changes. Keep each version on
-	# the server under its archive name, beside the latest above.
-
-	VTARGET="${APP}_${version}_windows_inno.exe"
-	echo  "Installing as ${DEST}${VTARGET}"
-	rsync -avzh ARCHIVE/${VTARGET} ${DEST}${VTARGET}
-	ssh ${HOST} "cd ${FLDR}; chmod 0644 ${VTARGET}"
+	# 20261210 gjw Only the unversioned exe goes to the server. Every
+	# release also leaving a versioned copy there piled them up. The
+	# versioned copy a winget manifest pins is now uploaded by `make
+	# winget` (support/winget.sh), only for a release sent to winget.
     fi
 
     echo ""

@@ -33,7 +33,6 @@ import 'package:solidui/solidui.dart'
     show
         SolidAboutConfig,
         SolidAppBarConfig,
-        SolidAuthHandler,
         SolidLoginStatus,
         SolidMenuItem,
         SolidNavUserInfo,
@@ -47,6 +46,7 @@ import 'package:solidui/solidui.dart'
 import 'package:healthpod/features/home/managers/home_state_manager.dart';
 import 'package:healthpod/features/home/widgets/menu_builder.dart';
 import 'package:healthpod/providers/tab_state.dart';
+import 'package:healthpod/utils/remount_menu.dart';
 
 /// The home screen for the HealthPod app.
 ///
@@ -66,6 +66,11 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
   bool _isKeySaved = false;
   String _appVersion = '';
   int _selectedMenuIndex = 0;
+
+  // 20261221 gjw Stepped by Refresh from Pod to remount every screen, each
+  // of which then reloads its own data from the Pod: see remountMenu.
+
+  int _podGeneration = 0;
   bool _hasUserSelectedFeatureTab = false;
 
   // SharedPreferences key for remembering the feature (top) tab. The sidebar
@@ -206,6 +211,16 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
 
   /// Builds the menu items for SolidScaffold navigation with callbacks.
 
+  /// Refresh from Pod, offered in the profile menu. The screens reload as
+  /// they remount, so whether anything changed is not known: report that it
+  /// did, which the reloaded screens then show.
+
+  Future<bool> _refreshFromPod() async {
+    setState(() => _podGeneration++);
+
+    return true;
+  }
+
   List<SolidMenuItem> _buildHealthPodMenu() {
     return HealthPodMenuBuilder.buildHealthPodMenuWithCallbacks(
       onImportSuccess: _onImportSuccess,
@@ -227,12 +242,13 @@ class HealthPodHomeState extends ConsumerState<HealthPodHome> {
     });
 
     return SolidScaffold(
-      menu: _buildHealthPodMenu(),
+      menu: remountMenu(_buildHealthPodMenu(), _podGeneration),
       selectedIndex: _selectedMenuIndex,
       onMenuSelected: _onMenuSelected,
-      appBar: const SolidAppBarConfig(
+      appBar: SolidAppBarConfig(
         title: 'HealthPod',
-        versionConfig: SolidVersionConfig(
+        onRefreshFromPod: _refreshFromPod,
+        versionConfig: const SolidVersionConfig(
           showDate: true,
           changelogUrl:
               'https://github.com/anusii/healthpod/blob/dev/CHANGELOG.md',
@@ -321,9 +337,8 @@ fixes, and new features.
         ),
       ),
 
-      // LOGOUT.
-
-      onLogout: (context) => SolidAuthHandler.instance.handleLogout(context),
+      // 20261221 gjw No onLogout, nor anything else that turns an entry off:
+      // the profile menu is solidui's default, as in timepod and radiopod.
     );
   }
 }

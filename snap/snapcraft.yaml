@@ -46,25 +46,24 @@ apps:
       - home
       - network
       - opengl
-
-      # 20260924 gjw solidpod keeps the security key through
-      # flutter_secure_storage, which on GNU/Linux is libsecret talking to
-      # gnome-keyring over the org.freedesktop.Secret.Service D-Bus name.
-      # Without this plug AppArmor blocks that call and login stops at
-      # "Cannot access secure storage ... An AppArmor policy prevents this
-      # sender from sending this message to this recipient".
-      #
-      # NOT AUTO-CONNECTED. Unlike the other plugs here this one needs
-      # either a snap declaration granted by the store reviewers or, for a
-      # locally installed snap, an explicit
-      #
-      #     snap connect healthpod:password-manager-service
-      #
-      # so declaring it is necessary but on its own not sufficient.
-
-      - password-manager-service
       - wayland
       - x11
+    environment:
+
+      # 20261221 gjw solidpod keeps the security key through
+      # flutter_secure_storage, which on GNU/Linux is libsecret. This was
+      # the password-manager-service plug, talking to gnome-keyring over
+      # org.freedesktop.secrets, but the store never grants that plug
+      # auto-connection ("use secret portal instead"), so a snap using it
+      # is held for manual review and login fails until the user runs
+      # `snap connect`. Instead libsecret's file backend keeps the secrets
+      # encrypted in $SNAP_USER_DATA/.local/share/keyrings, with the key
+      # from the org.freedesktop.portal.Secret portal over the desktop
+      # plug. SECRET_BACKEND=file is required, not optional: without it
+      # flutter_secure_storage_linux (>= 3.0.3) sees gnome-keyring on the
+      # bus and calls the Secret Service directly, which AppArmor blocks.
+
+      SECRET_BACKEND: file
 
 # 20260921 gjw The `flutter_secure_storage` package (and maybe
 # `vault_storage`) is used by `solidpod/solidui` to save secrets
