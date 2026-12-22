@@ -77,6 +77,28 @@ class DecryptDocumentTests(unittest.TestCase):
 
         self.assertEqual(json.loads(plaintext), PAYLOAD)
 
+    def test_a_reading_from_solidpod_2_1_3_opens(self) -> None:
+        # solidpod 2.1.3 writes AES-GCM, `encVersion "v2"`.
+        folder_key = crypto.random_key()
+        text = encrypted_resource(FILE, PAYLOAD, folder_key,
+                                  inherit_from=INHERIT_PATH,
+                                  version=crypto.ENC_VERSION_GCM)
+        self.assertIn('encVersion "v2"', text)
+
+        plaintext = bp_data.decrypt_document(
+            text, FILE, {FOLDER: folder_key}, CONFIG)
+
+        self.assertEqual(json.loads(plaintext), PAYLOAD)
+
+    def test_a_gcm_reading_under_the_wrong_key_is_reported(self) -> None:
+        text = encrypted_resource(FILE, PAYLOAD, crypto.random_key(),
+                                  inherit_from=INHERIT_PATH,
+                                  version=crypto.ENC_VERSION_GCM)
+
+        with self.assertRaisesRegex(crypto.DecryptionError, 'GCM tag'):
+            bp_data.decrypt_document(
+                text, FILE, {FOLDER: crypto.random_key()}, CONFIG)
+
     def test_no_shared_key_is_reported(self) -> None:
         text = encrypted_resource(FILE, PAYLOAD, crypto.random_key(),
                                   inherit_from=INHERIT_PATH)

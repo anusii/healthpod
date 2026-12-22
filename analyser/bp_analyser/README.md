@@ -466,7 +466,7 @@ analyser:
 | `sharing` | `enabled` | Turn the write-back off for a read-only trial run. |
 | | `results_dir` | Folder in the Analyser Pod holding published results. |
 | | `share_cohort_average` | Also give the caller the average of averages. |
-| | `encrypt_results` | Encrypt published results, as HealthPod does. |
+| | `encrypt_results` | Encrypt published results, as HealthPod does. They are written AES-SIC, naming no encryption version, which every solidpod reads. |
 | `grpc` | `host`, `port` | Where the app calls. `0.0.0.0:50051` by default; see [Exposing the port](#exposing-the-port). |
 | | `token` | Shared secret every caller must present. Empty means none. |
 | | `tls_cert_file`, `tls_key_file` | Server-side TLS, as PEM files. Both or neither. |
@@ -474,6 +474,11 @@ analyser:
 | | `analysis_timeout_seconds` | How long one analysis may run before it is abandoned (default 300). |
 | `output` | `state_dir`, `results_dir`, `charts_dir` | Local paths, relative to `config.yaml`. |
 | `api` | `enabled`, `host`, `port`, `cors_origins` | The read-only front-end interface. |
+
+The readings it reads may be encrypted either way solidpod writes them:
+AES-SIC with no `encVersion`, as solidpod before 2.1.3 writes, or AES-GCM with
+`encVersion "v2"`, as 2.1.3 and later write. Both are read, so HealthPod can
+move to a newer solidpod without the Analyser changing.
 
 Secrets can come from the environment instead of the file, which is what the
 systemd unit does:

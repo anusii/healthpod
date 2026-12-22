@@ -248,8 +248,10 @@ class FakeSolidClient:
 
 
 def encrypted_resource(url: str, payload: dict, key: bytes,
-                       inherit_from: str | None = None) -> str:
-    """Write one reading the way HealthPod's `writePod()` would."""
+                       inherit_from: str | None = None,
+                       version: str | None = None) -> str:
+    """Write one reading the way HealthPod's `writePod()` would: AES-SIC, as
+    solidpod 1.1.2 does, or with [version] "v2", AES-GCM, as 2.1.3 does."""
 
     iv = crypto.random_iv()
     body = json.dumps(payload)
@@ -261,8 +263,11 @@ def encrypted_resource(url: str, payload: dict, key: bytes,
     )
     if inherit_from:
         document += f'    solidTerms:inheritKeyFrom "{inherit_from}";\n'
+    if version:
+        document += f'    solidTerms:encVersion "{version}";\n'
     document += (
-        f'    solidTerms:encData "{crypto.aes_ctr_encrypt(body, key, iv)}".\n')
+        f'    solidTerms:encData '
+        f'"{crypto.encrypt_content(body, key, iv, version)}".\n')
     return document
 
 
