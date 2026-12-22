@@ -55,6 +55,17 @@ AES_CTR_B64 = (
     'dXIqPiAah7oxaFO8sVUWIucQ2A=='
 )
 
+# AES-GCM, as solidpod 2.1.3's `encryptData()` produces by default and
+# `writePod()` marks with `encVersion "v2"`: the ciphertext and then the
+# 16-byte tag, under the 16-byte IV, no additional data. Generated with
+# `DartAesGcm` from `package:cryptography_plus` 3.0.0, as `gcmEncrypt()` uses it.
+
+AES_GCM_B64 = (
+    'v9fwiU2ZXLKxxSyAKP7feffX1YeLZu8JtwysmhTxuD4KVe5oliovuwGXsfqRrcBAn0'
+    '+3TwMSt+c3hWoQpKJ4HMXYB9n7rVo0vx5cPv/qFnsEpdXwbsZqtimCpsnBOAGbM3wh'
+    'BsbrtaRy9hgfcOpDfKjND5hDEqv/89nfwXPZ'
+)
+
 # AES-CBC, as `encryptPrivateKey()` produces.
 
 AES_CBC_B64 = (
@@ -109,6 +120,30 @@ class SymmetricTests(unittest.TestCase):
         self.assertEqual(
             crypto.aes_ctr_encrypt(PLAINTEXT, self.ind_key, self.iv),
             AES_CTR_B64)
+
+    def test_gcm_decrypt(self) -> None:
+        self.assertEqual(
+            crypto.aes_gcm_decrypt(AES_GCM_B64, self.ind_key, self.iv),
+            PLAINTEXT)
+
+    def test_gcm_encrypt(self) -> None:
+        self.assertEqual(
+            crypto.aes_gcm_encrypt(PLAINTEXT, self.ind_key, self.iv),
+            AES_GCM_B64)
+
+    def test_gcm_with_the_wrong_key_is_reported(self) -> None:
+        with self.assertRaisesRegex(crypto.DecryptionError, 'GCM tag'):
+            crypto.aes_gcm_decrypt(AES_GCM_B64, b'x' * 32, self.iv)
+
+    def test_content_version_chooses_the_mode(self) -> None:
+        self.assertEqual(
+            crypto.decrypt_content(AES_GCM_B64, self.ind_key, self.iv, 'v2'),
+            PLAINTEXT)
+        self.assertEqual(
+            crypto.decrypt_content(AES_CTR_B64, self.ind_key, self.iv, None),
+            PLAINTEXT)
+        with self.assertRaisesRegex(crypto.DecryptionError, 'v9'):
+            crypto.decrypt_content(AES_GCM_B64, self.ind_key, self.iv, 'v9')
 
     def test_cbc_decrypt(self) -> None:
         self.assertEqual(

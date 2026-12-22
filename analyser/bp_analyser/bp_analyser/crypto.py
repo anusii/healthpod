@@ -58,7 +58,9 @@ from cryptography.hazmat.primitives.asymmetric.rsa import (
     RSAPrivateKey,
     RSAPublicKey,
 )
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 # The Argon2id parameters are fixed by solidpod's `deriveKeys()`; changing any
@@ -200,6 +202,71 @@ def aes_ctr_decrypt(encoded: str, key: bytes, iv: bytes) -> str:
         raise DecryptionError(
             'decrypted content is not UTF-8; the key is probably wrong'
         ) from exc
+
+
+# How solidpod encrypts a file's content, as its `encVersion` says. Before
+# solidpod 2.1.3 the predicate was left out and the content was AES-SIC (CTR);
+# from it, `writePod()` writes "v2", AES-GCM, and `readPod()` takes any value
+# of the predicate to mean GCM.
+
+ENC_VERSION_GCM = 'v2'
+
+# The length of GCM's authentication tag, which solidpod's `gcmEncrypt()`
+# appends to the ciphertext.
+
+GCM_TAG_LENGTH = 16
+
+
+def aes_gcm_encrypt(plaintext: str, key: bytes, iv: bytes) -> str:
+    """Encrypt as solidpod's `encryptData()` does by default: AES-GCM under
+    the 16-byte [iv], no additional data, the tag after the ciphertext, all
+    in base64."""
+
+    sealed = AESGCM(key).encrypt(iv, plaintext.encode('utf-8'), None)
+    return base64.b64encode(sealed).decode('ascii')
+
+
+def aes_gcm_decrypt(encoded: str, key: bytes, iv: bytes) -> str:
+    """Decrypt base64 AES-GCM content written by `encryptData()`."""
+
+    try:
+        raw = base64.b64decode(encoded)
+    except Exception as exc:  # noqa: BLE001 - surfaced as a decryption failure.
+        raise DecryptionError(f'content is not valid base64: {exc}') from exc
+    if len(raw) < GCM_TAG_LENGTH:
+        raise DecryptionError('content is shorter than a GCM tag')
+    try:
+        opened = AESGCM(key).decrypt(iv, raw, None)
+    except InvalidTag as exc:
+        raise DecryptionError(
+            'the key does not open it (the GCM tag does not match)') from exc
+    try:
+        return opened.decode('utf-8')
+    except UnicodeDecodeError as exc:
+        raise DecryptionError('decrypted content is not UTF-8') from exc
+
+
+def decrypt_content(encoded: str, key: bytes, iv: bytes,
+                    version: str | None) -> str:
+    """Decrypt a file's content as solidpod's `readPod()` does: GCM when it
+    names an encryption version, SIC (CTR) when it names none."""
+
+    if version is None:
+        return aes_ctr_decrypt(encoded, key, iv)
+    if version != ENC_VERSION_GCM:
+        raise DecryptionError(f'unknown encryption version "{version}"')
+    return aes_gcm_decrypt(encoded, key, iv)
+
+
+def encrypt_content(plaintext: str, key: bytes, iv: bytes,
+                    version: str | None) -> str:
+    """Encrypt a file's content as [decrypt_content] reads it."""
+
+    if version is None:
+        return aes_ctr_encrypt(plaintext, key, iv)
+    if version != ENC_VERSION_GCM:
+        raise ValueError(f'unknown encryption version "{version}"')
+    return aes_gcm_encrypt(plaintext, key, iv)
 
 
 def aes_cbc_encrypt(plaintext: str, key: bytes, iv: bytes) -> str:

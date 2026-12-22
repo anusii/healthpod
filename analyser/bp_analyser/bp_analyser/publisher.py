@@ -135,6 +135,12 @@ class Publisher:
                 key = crypto.random_key()
                 self._keys.add_individual_key(resource_url, key)
 
+            # Written as AES-SIC, naming no encryption version: every
+            # solidpod reads that, while AES-GCM ("v2") is read only from
+            # solidpod 2.1.3. HealthPod now builds on 2.1.3, but releases
+            # built on earlier versions are still in use. Once none is, this
+            # may follow solidpod to GCM.
+
             iv = crypto.random_iv()
             document = turtle.encrypted_document(
                 file_url=resource_url,

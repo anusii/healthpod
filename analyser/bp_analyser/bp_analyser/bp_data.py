@@ -235,7 +235,12 @@ def decrypt_document(
         raise crypto.DecryptionError(
             'no key has been shared for this resource')
 
-    return crypto.aes_ctr_decrypt(enc_data, key, base64.b64decode(iv_b64))
+    # HealthPod on solidpod 2.1.3 or later writes AES-GCM and says so;
+    # earlier versions wrote AES-SIC and named no version.
+
+    version = turtle.single(record.get(paths.APPS_TERMS + 'encVersion'))
+    return crypto.decrypt_content(
+        enc_data, key, base64.b64decode(iv_b64), version)
 
 
 def read_file(
