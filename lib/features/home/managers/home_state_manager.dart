@@ -26,10 +26,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:solidui/solidui.dart';
 
-import 'package:healthpod/dialogs/session_expired.dart';
 import 'package:healthpod/utils/fetch_web_id.dart';
 import 'package:healthpod/utils/initialise_feature_folders.dart';
 import 'package:healthpod/utils/is_logged_in.dart';
+import 'package:healthpod/utils/pod_login_record.dart';
 import 'package:healthpod/utils/sync_device_records.dart';
 
 /// Utility class for managing HealthPod home screen state and initialisation.
@@ -49,12 +49,11 @@ class HomeStateManager {
     final footerData = await initialiseFooterData(context);
     onStateUpdate(footerData.webId, footerData.isKeySaved);
 
-    // 20261128 gjw Someone who has logged in before but whose session has
-    // since lapsed is told that new readings now stay on this device.
+    // 20261223 gjw The home page is built afresh after every login, so it is
+    // where a login is noticed and recorded. No dialog for a lapsed session
+    // any more: start-up stops at the login page instead.
 
-    if (footerData.webId == null && context.mounted) {
-      await noteExpiredSession(context);
-    }
+    if (footerData.webId != null) await PodLoginRecord.note();
 
     // Then initialise feature folders if user is logged in.
     // webId will only be non-null if the user is actively logged in

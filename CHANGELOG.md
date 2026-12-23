@@ -30,6 +30,7 @@ then please show some ❤️ and tap on the star at
 
 ## 2.0 Review and Redesign
 
++ Start into app if no Pod, else Login page if timed out [2.0.12 20261223 gjw]
 + Drop the unused web package, fix changelog line length [2.0.11 20261221 gjw]
 + Default profile menu with Refresh from Pod [2.0.10 20261221 gjw]
 + Activity as a list by month, most recent first, no calendar [2.0.9 20261218 gjw]

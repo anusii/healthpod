@@ -31,6 +31,7 @@ import 'package:solidui/solidui.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'package:healthpod/healthpod.dart';
+import 'package:healthpod/utils/pod_login_record.dart';
 
 /// Main entry point for the [HealthPod] application.
 
@@ -97,5 +98,10 @@ void main() async {
   // The runApp() function takes the given Widget and makes it the root of the
   // widget tree.
 
-  runApp(const ProviderScope(child: HealthPod()));
+  // 20261223 gjw Skip the login page only on a device that has never been
+  // logged in to a Pod from HealthPod. See PodLoginRecord.
+
+  final skipLogin = !await PodLoginRecord.seen();
+
+  runApp(ProviderScope(child: HealthPod(skipLogin: skipLogin)));
 }
