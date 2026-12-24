@@ -40,13 +40,7 @@ import 'package:healthpod/utils/create_solid_login.dart';
 /// a login screen, though this is optional.
 
 class HealthPod extends ConsumerStatefulWidget {
-  const HealthPod({super.key, this.skipLogin = true});
-
-  /// Whether to go straight into the app at start-up, rather than show the
-  /// login page. A saved session that can be restored goes straight in
-  /// either way. See PodLoginRecord.
-
-  final bool skipLogin;
+  const HealthPod({super.key});
 
   @override
   ConsumerState<HealthPod> createState() => _HealthPodState();
@@ -81,9 +75,7 @@ class _HealthPodState extends ConsumerState<HealthPod> {
       title: 'Solid Health Pod',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      home: SelectionArea(
-        child: createSolidLogin(context, skipLogin: widget.skipLogin),
-      ),
+      home: SelectionArea(child: createSolidLogin(context)),
     );
   }
 }

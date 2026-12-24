@@ -31,7 +31,6 @@ import 'package:solidui/solidui.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'package:healthpod/healthpod.dart';
-import 'package:healthpod/utils/pod_login_record.dart';
 
 /// Main entry point for the [HealthPod] application.
 
@@ -98,10 +97,8 @@ void main() async {
   // The runApp() function takes the given Widget and makes it the root of the
   // widget tree.
 
-  // 20261223 gjw Skip the login page only on a device that has never been
-  // logged in to a Pod from HealthPod. See PodLoginRecord.
+  // 20261224 gjw solidui 2.3 now keeps the Pod login record and decides
+  // the startup, with skipLogin unset. See createSolidLogin.
 
-  final skipLogin = !await PodLoginRecord.seen();
-
-  runApp(ProviderScope(child: HealthPod(skipLogin: skipLogin)));
+  runApp(const ProviderScope(child: HealthPod()));
 }

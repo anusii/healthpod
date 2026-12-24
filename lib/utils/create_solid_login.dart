@@ -38,21 +38,16 @@ import 'package:healthpod/home.dart';
 /// user's Solid server using an external browser. solidui handles server URL
 /// and security-key entry as part of the login flow.
 
-///
-/// [skipLogin] says whether start-up goes straight into the app. solidui
-/// reads it only for the first login page of a run, so the login page
-/// rebuilt for logging in again later can leave it at its default.
-
-Widget createSolidLogin(BuildContext context, {bool skipLogin = true}) {
+Widget createSolidLogin(BuildContext context) {
   return SolidLogin(
     // 20261128 gjw Login is not required to use HealthPod. Readings are kept
     // on this device until the user logs in and syncs them to the Pod.
     //
-    // 20261223 gjw Except once a Pod has been used: a session that cannot be
-    // restored then stops at the login page, whose close button goes into
-    // the app without the Pod.
+    // 20261224 gjw solidui 2.3 now keeps the Pod login record and decides
+    // the startup, with skipLogin unset. Once a Pod has been used, a session
+    // that cannot be restored stops at the login page, whose close button
+    // goes into the app without the Pod.
 
-    skipLogin: skipLogin,
     appDirectory: 'healthpod',
     title: 'Health Pod\nManage and Query Health Docs',
     image: const AssetImage('assets/images/app_image.jpg'),
